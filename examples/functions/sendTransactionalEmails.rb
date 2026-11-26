@@ -15,6 +15,7 @@ ElasticEmail.configure do |config|
   config.api_key['X-ElasticEmail-ApiKey'] = api_key
 end
 
+# README:BEGIN quickstart
 emails = ElasticEmail::EmailsApi.new
 
 message = ElasticEmail::EmailTransactionalMessageData.new(
@@ -39,3 +40,4 @@ begin
 rescue ElasticEmail::ApiError => e
   abort "Elastic Email API error #{e.code}: #{e.response_body}"
 end
+# README:END quickstart
