@@ -14,7 +14,7 @@ require 'ElasticEmail'
 
 instance = ElasticEmail::EmailRecipient.new(
   email: mail@example.com,
-  fields: {&quot;city&quot;:&quot;New York&quot;,&quot;age&quot;:&quot;34&quot;}
+  fields: {&quot;age&quot;:&quot;34&quot;,&quot;city&quot;:&quot;New York&quot;}
 )
 ```
 
