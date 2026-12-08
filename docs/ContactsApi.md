@@ -551,7 +551,7 @@ api_instance = ElasticEmail::ContactsApi.new
 opts = {
   list_name: 'list_name_example', # String | Name of an existing list to add these contacts to
   encoding_name: 'encoding_name_example', # String | In what encoding the file is uploaded
-  file_url: 'file_url_example', # String | Optional url of csv to import
+  file_url: 'file_url_example', # String | Optional http or https URL of a CSV file to import. It must lead to a public internet address, not a private, loopback or other internal one.
   file: File.new('/path/to/some/file') # File | 
 }
 
@@ -587,7 +587,7 @@ end
 | ---- | ---- | ----------- | ----- |
 | **list_name** | **String** | Name of an existing list to add these contacts to | [optional] |
 | **encoding_name** | **String** | In what encoding the file is uploaded | [optional] |
-| **file_url** | **String** | Optional url of csv to import | [optional] |
+| **file_url** | **String** | Optional http or https URL of a CSV file to import. It must lead to a public internet address, not a private, loopback or other internal one. | [optional] |
 | **file** | **File** |  | [optional] |
 
 ### Return type

@@ -16,7 +16,7 @@ require 'ElasticEmail'
 instance = ElasticEmail::ContactUpdatePayload.new(
   first_name: Fred,
   last_name: Flintstone,
-  custom_fields: {&quot;city&quot;:&quot;New York&quot;,&quot;age&quot;:&quot;34&quot;}
+  custom_fields: {&quot;age&quot;:&quot;34&quot;,&quot;city&quot;:&quot;New York&quot;}
 )
 ```
 

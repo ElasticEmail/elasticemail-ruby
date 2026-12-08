@@ -24,9 +24,9 @@ require 'ElasticEmail'
 
 instance = ElasticEmail::EmailContent.new(
   body: null,
-  merge: {&quot;city&quot;:&quot;New York&quot;,&quot;age&quot;:&quot;34&quot;},
+  merge: {&quot;age&quot;:&quot;34&quot;,&quot;city&quot;:&quot;New York&quot;},
   attachments: null,
-  headers: {&quot;city&quot;:&quot;New York&quot;,&quot;age&quot;:&quot;34&quot;},
+  headers: {&quot;age&quot;:&quot;34&quot;,&quot;city&quot;:&quot;New York&quot;},
   postback: null,
   envelope_from: John Doe &lt;email@domain.com&gt;,
   from: John Doe &lt;email@domain.com&gt;,
