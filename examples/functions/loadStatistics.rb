@@ -1,11 +1,10 @@
 # Load Statistics
 #
-# Loads basic delivery statistics for the last 30 days.
+# Loads basic delivery statistics for November 2026.
 #
 # Required API key access level: ViewReports
 
 require 'ElasticEmail'
-require 'time'
 
 api_key = ENV['ELASTICEMAIL_API_KEY']
 abort 'Set the ELASTICEMAIL_API_KEY environment variable to your Elastic Email API key.' if api_key.to_s.empty?
@@ -16,13 +15,18 @@ end
 
 statistics = ElasticEmail::StatisticsApi.new
 
-to = Time.now.utc
-from = to - (30 * 24 * 60 * 60)
+from = '2026-11-01T00:00:00'
+to = '2026-11-30T00:00:00' # optional, defaults to now
 
 begin
-  result = statistics.statistics_get(from.iso8601, to: to.iso8601)
-  puts "From #{from.iso8601} to #{to.iso8601}"
-  pp result.to_hash
+  result = statistics.statistics_get(from, to: to)
+  puts 'Statistics from 2026-11-01 to 2026-11-30'
+  puts "Recipients: #{result.recipients}"
+  puts "Delivered: #{result.delivered}"
+  puts "Opened: #{result.opened}"
+  puts "Clicked: #{result.clicked}"
+  puts "Bounced: #{result.bounced}"
+  puts "Unsubscribed: #{result.unsubscribed}"
 rescue ElasticEmail::ApiError => e
   abort "Elastic Email API error #{e.code}: #{e.response_body}"
 end

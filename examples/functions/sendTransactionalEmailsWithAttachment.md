@@ -16,7 +16,7 @@ Install the ElasticEmail gem:
 gem install ElasticEmail
 ```
 
-Create an API key with the access level above in your [API settings](https://help.elasticemail.com/en/articles/4799160-api-settings) and put it in the `ELASTICEMAIL_API_KEY` environment variable. This prompts for the key without echoing it:
+Create an API key with the access level above in your [API settings](https://docs.elasticemail.com/docs/create-api-key) and put it in the `ELASTICEMAIL_API_KEY` environment variable. This prompts for the key without echoing it:
 
 ```bash
 read -rs ELASTICEMAIL_API_KEY && export ELASTICEMAIL_API_KEY
@@ -59,7 +59,7 @@ invoice_path = File.join(__dir__, 'invoice.pdf')
 abort "Attachment file not found: #{invoice_path}" unless File.exist?(invoice_path)
 ```
 
-Describe the message: recipients, content with both an HTML and a plain-text body, and the attachment. Attachment content is Base64; `pack('m0')` encodes it without line breaks. The `from` address must be on a domain you [verified in your Elastic Email account](https://help.elasticemail.com/en/articles/4934400-how-to-verify-your-domain).
+Describe the message: recipients, content with both an HTML and a plain-text body, and the attachment. Attachment content is Base64; `pack('m0')` encodes it without line breaks. The `from` address must be on a domain you [verified in your Elastic Email account](https://docs.elasticemail.com/docs/verify-domain).
 
 ```ruby
 message = ElasticEmail::EmailTransactionalMessageData.new(

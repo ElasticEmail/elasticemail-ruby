@@ -16,7 +16,7 @@ Install the ElasticEmail gem:
 gem install ElasticEmail
 ```
 
-Create an API key with the access level above in your [API settings](https://help.elasticemail.com/en/articles/4799160-api-settings) and put it in the `ELASTICEMAIL_API_KEY` environment variable. This prompts for the key without echoing it:
+Create an API key with the access level above in your [API settings](https://docs.elasticemail.com/docs/create-api-key) and put it in the `ELASTICEMAIL_API_KEY` environment variable. This prompts for the key without echoing it:
 
 ```bash
 read -rs ELASTICEMAIL_API_KEY && export ELASTICEMAIL_API_KEY
@@ -50,7 +50,7 @@ Create an instance of `EmailsApi`:
 emails = ElasticEmail::EmailsApi.new
 ```
 
-Describe the message: the recipients, and the content with both an HTML and a plain-text body. The `from` address must be on a domain you [verified in your Elastic Email account](https://help.elasticemail.com/en/articles/4934400-how-to-verify-your-domain).
+Describe the message: the recipients, and the content with both an HTML and a plain-text body. The `from` address must be on a domain you [verified in your Elastic Email account](https://docs.elasticemail.com/docs/verify-domain).
 
 ```ruby
 message = ElasticEmail::EmailTransactionalMessageData.new(
@@ -74,12 +74,13 @@ Create an idempotency key for this send with `SecureRandom.uuid`. If the request
 idempotency_key = SecureRandom.uuid
 ```
 
-Call `emails_transactional_post` with the key and print the TransactionID next to it:
+Call `emails_transactional_post` with the key and print the TransactionID and the key:
 
 ```ruby
 begin
   result = emails.emails_transactional_post(message, idempotency_key: idempotency_key)
-  puts "TransactionID: #{result.transaction_id}, MessageID: #{result.message_id}, Idempotency-Key: #{idempotency_key}"
+  puts "Email sent. TransactionID: #{result.transaction_id}"
+  puts "Idempotency-Key: #{idempotency_key}"
 rescue ElasticEmail::ApiError => e
   abort "Elastic Email API error #{e.code}: #{e.response_body}"
 end
@@ -125,7 +126,8 @@ idempotency_key = SecureRandom.uuid
 
 begin
   result = emails.emails_transactional_post(message, idempotency_key: idempotency_key)
-  puts "TransactionID: #{result.transaction_id}, MessageID: #{result.message_id}, Idempotency-Key: #{idempotency_key}"
+  puts "Email sent. TransactionID: #{result.transaction_id}"
+  puts "Idempotency-Key: #{idempotency_key}"
 rescue ElasticEmail::ApiError => e
   abort "Elastic Email API error #{e.code}: #{e.response_body}"
 end

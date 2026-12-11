@@ -261,15 +261,4 @@ lib/ElasticEmail/models/webhook_create_payload.rb
 lib/ElasticEmail/models/webhook_delivery_method.rb
 lib/ElasticEmail/models/webhook_update_payload.rb
 lib/ElasticEmail/version.rb
-spec/api/account_api_spec.rb
-spec/api/accounts_api_spec.rb
-spec/models/account_spec.rb
-spec/models/account_summary_spec.rb
-spec/models/billing_details_spec.rb
-spec/models/branding_details_spec.rb
-spec/models/feature_details_spec.rb
-spec/models/identity_details_spec.rb
-spec/models/profile_details_spec.rb
-spec/models/sending_details_spec.rb
-spec/models/usage_details_spec.rb
 spec/spec_helper.rb

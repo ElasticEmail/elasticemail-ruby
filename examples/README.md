@@ -10,7 +10,7 @@ Install Ruby 2.7 or later, then install the gem:
 gem install ElasticEmail
 ```
 
-Create an API key in your [API settings](https://help.elasticemail.com/en/articles/4799160-api-settings). Each script's header comment and readme name the access level the key needs. The scripts read the key from the `ELASTICEMAIL_API_KEY` environment variable and stop with a message if it isn't set. This prompts for the key without echoing it:
+Create an API key in your [API settings](https://docs.elasticemail.com/docs/create-api-key). Each script's header comment and readme name the access level the key needs. The scripts read the key from the `ELASTICEMAIL_API_KEY` environment variable and stop with a message if it isn't set. This prompts for the key without echoing it:
 
 ```bash
 read -rs ELASTICEMAIL_API_KEY && export ELASTICEMAIL_API_KEY
@@ -20,7 +20,7 @@ read -rs ELASTICEMAIL_API_KEY && export ELASTICEMAIL_API_KEY
 
 Open the script and replace the placeholder values with your own, for example:
 
-- the sender, `myemail@domain.com`: it must be on a domain you [verified in your Elastic Email account](https://help.elasticemail.com/en/articles/4934400-how-to-verify-your-domain)
+- the sender, `myemail@domain.com`: it must be on a domain you [verified in your Elastic Email account](https://docs.elasticemail.com/docs/verify-domain)
 - the recipient, `johnsmith@domain.com`
 - template, list and campaign names such as `hello_template`, `Best contacts` or `hello campaign`
 
