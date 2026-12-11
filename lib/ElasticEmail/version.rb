@@ -11,5 +11,5 @@ Generator version: 7.27.0
 =end
 
 module ElasticEmail
-  VERSION = '4.5.1'
+  VERSION = '4.5.2'
 end
