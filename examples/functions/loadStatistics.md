@@ -16,7 +16,7 @@ Install the ElasticEmail gem:
 gem install ElasticEmail
 ```
 
-Create an API key with the access level above in your [API settings](https://help.elasticemail.com/en/articles/4799160-api-settings) and put it in the `ELASTICEMAIL_API_KEY` environment variable. This prompts for the key without echoing it:
+Create an API key with the access level above in your [API settings](https://docs.elasticemail.com/docs/create-api-key) and put it in the `ELASTICEMAIL_API_KEY` environment variable. This prompts for the key without echoing it:
 
 ```bash
 read -rs ELASTICEMAIL_API_KEY && export ELASTICEMAIL_API_KEY
@@ -26,11 +26,10 @@ Create a new file `loadStatistics.rb` and open it in your editor.
 
 ## Let's dig into the code
 
-Load the library and the standard-library modules the script uses:
+Load the library:
 
 ```ruby
 require 'ElasticEmail'
-require 'time'
 ```
 
 Read the API key from the environment and configure the client. The script stops with a clear message if the variable isn't set:
@@ -50,20 +49,25 @@ Create an instance of `StatisticsApi`:
 statistics = ElasticEmail::StatisticsApi.new
 ```
 
-Pick the date range. The API expects ISO 8601 dates (`YYYY-MM-DDThh:mm:ss`), so format the times with `iso8601`. `to` is optional and defaults to now:
+Pick the date range. The API expects ISO 8601 dates (`YYYY-MM-DDThh:mm:ss`):
 
 ```ruby
-to = Time.now.utc
-from = to - (30 * 24 * 60 * 60)
+from = '2026-11-01T00:00:00'
+to = '2026-11-30T00:00:00' # optional, defaults to now
 ```
 
-Call `statistics_get` and print the result:
+Call `statistics_get` and print the main counters:
 
 ```ruby
 begin
-  result = statistics.statistics_get(from.iso8601, to: to.iso8601)
-  puts "From #{from.iso8601} to #{to.iso8601}"
-  pp result.to_hash
+  result = statistics.statistics_get(from, to: to)
+  puts 'Statistics from 2026-11-01 to 2026-11-30'
+  puts "Recipients: #{result.recipients}"
+  puts "Delivered: #{result.delivered}"
+  puts "Opened: #{result.opened}"
+  puts "Clicked: #{result.clicked}"
+  puts "Bounced: #{result.bounced}"
+  puts "Unsubscribed: #{result.unsubscribed}"
 rescue ElasticEmail::ApiError => e
   abort "Elastic Email API error #{e.code}: #{e.response_body}"
 end
@@ -74,12 +78,11 @@ end
 ```ruby
 # Load Statistics
 #
-# Loads basic delivery statistics for the last 30 days.
+# Loads basic delivery statistics for November 2026.
 #
 # Required API key access level: ViewReports
 
 require 'ElasticEmail'
-require 'time'
 
 api_key = ENV['ELASTICEMAIL_API_KEY']
 abort 'Set the ELASTICEMAIL_API_KEY environment variable to your Elastic Email API key.' if api_key.to_s.empty?
@@ -90,13 +93,18 @@ end
 
 statistics = ElasticEmail::StatisticsApi.new
 
-to = Time.now.utc
-from = to - (30 * 24 * 60 * 60)
+from = '2026-11-01T00:00:00'
+to = '2026-11-30T00:00:00' # optional, defaults to now
 
 begin
-  result = statistics.statistics_get(from.iso8601, to: to.iso8601)
-  puts "From #{from.iso8601} to #{to.iso8601}"
-  pp result.to_hash
+  result = statistics.statistics_get(from, to: to)
+  puts 'Statistics from 2026-11-01 to 2026-11-30'
+  puts "Recipients: #{result.recipients}"
+  puts "Delivered: #{result.delivered}"
+  puts "Opened: #{result.opened}"
+  puts "Clicked: #{result.clicked}"
+  puts "Bounced: #{result.bounced}"
+  puts "Unsubscribed: #{result.unsubscribed}"
 rescue ElasticEmail::ApiError => e
   abort "Elastic Email API error #{e.code}: #{e.response_body}"
 end
