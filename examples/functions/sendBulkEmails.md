@@ -40,7 +40,7 @@ api_key = ENV['ELASTICEMAIL_API_KEY']
 abort 'Set the ELASTICEMAIL_API_KEY environment variable to your Elastic Email API key.' if api_key.to_s.empty?
 
 ElasticEmail.configure do |config|
-  config.api_key['X-ElasticEmail-ApiKey'] = api_key
+  config.api_key['X-Auth-Token'] = api_key
 end
 ```
 
@@ -53,17 +53,20 @@ emails = ElasticEmail::EmailsApi.new
 Describe the message: the recipients with their merge fields, and the content with both an HTML and a plain-text body. The `from` address must be on a domain you [verified in your Elastic Email account](https://docs.elasticemail.com/docs/verify-domain).
 
 ```ruby
-message = ElasticEmail::EmailMessageData.new(
+message = ElasticEmail::BulkEmail.new(
   recipients: [
-    ElasticEmail::EmailRecipient.new(email: 'johnsmith@domain.com', fields: { 'name' => 'John' })
+    ElasticEmail::BulkEmailRecipient.new(
+      email: 'johnsmith@domain.com',
+      fields: [ElasticEmail::EmailMergeField.new(name: 'name', value: 'John')]
+    )
   ],
   content: ElasticEmail::EmailContent.new(
     from: 'myemail@domain.com',
     reply_to: 'myemail@domain.com',
     subject: 'Example email',
     body: [
-      ElasticEmail::BodyPart.new(content_type: ElasticEmail::BodyContentType::HTML, content: '<strong>Hi {name}!</strong>', charset: 'utf-8'),
-      ElasticEmail::BodyPart.new(content_type: ElasticEmail::BodyContentType::PLAIN_TEXT, content: 'Hi {name}!', charset: 'utf-8')
+      ElasticEmail::EmailBodyPart.new(content_type: ElasticEmail::EmailBodyType::HTML, content: '<strong>Hi {name}!</strong>', charset: 'utf-8'),
+      ElasticEmail::EmailBodyPart.new(content_type: ElasticEmail::EmailBodyType::PLAIN_TEXT, content: 'Hi {name}!', charset: 'utf-8')
     ]
   )
 )
@@ -81,7 +84,7 @@ Call `emails_post` with the key and print the TransactionID next to it:
 ```ruby
 begin
   result = emails.emails_post(message, idempotency_key: idempotency_key)
-  puts "TransactionID: #{result.transaction_id}, MessageID: #{result.message_id}, Idempotency-Key: #{idempotency_key}"
+  puts "TransactionID: #{result.data.transaction_id}, MessageID: #{result.data.message_id}, Idempotency-Key: #{idempotency_key}"
 rescue ElasticEmail::ApiError => e
   abort "Elastic Email API error #{e.code}: #{e.response_body}"
 end
@@ -104,22 +107,25 @@ api_key = ENV['ELASTICEMAIL_API_KEY']
 abort 'Set the ELASTICEMAIL_API_KEY environment variable to your Elastic Email API key.' if api_key.to_s.empty?
 
 ElasticEmail.configure do |config|
-  config.api_key['X-ElasticEmail-ApiKey'] = api_key
+  config.api_key['X-Auth-Token'] = api_key
 end
 
 emails = ElasticEmail::EmailsApi.new
 
-message = ElasticEmail::EmailMessageData.new(
+message = ElasticEmail::BulkEmail.new(
   recipients: [
-    ElasticEmail::EmailRecipient.new(email: 'johnsmith@domain.com', fields: { 'name' => 'John' })
+    ElasticEmail::BulkEmailRecipient.new(
+      email: 'johnsmith@domain.com',
+      fields: [ElasticEmail::EmailMergeField.new(name: 'name', value: 'John')]
+    )
   ],
   content: ElasticEmail::EmailContent.new(
     from: 'myemail@domain.com',
     reply_to: 'myemail@domain.com',
     subject: 'Example email',
     body: [
-      ElasticEmail::BodyPart.new(content_type: ElasticEmail::BodyContentType::HTML, content: '<strong>Hi {name}!</strong>', charset: 'utf-8'),
-      ElasticEmail::BodyPart.new(content_type: ElasticEmail::BodyContentType::PLAIN_TEXT, content: 'Hi {name}!', charset: 'utf-8')
+      ElasticEmail::EmailBodyPart.new(content_type: ElasticEmail::EmailBodyType::HTML, content: '<strong>Hi {name}!</strong>', charset: 'utf-8'),
+      ElasticEmail::EmailBodyPart.new(content_type: ElasticEmail::EmailBodyType::PLAIN_TEXT, content: 'Hi {name}!', charset: 'utf-8')
     ]
   )
 )
@@ -129,7 +135,7 @@ idempotency_key = SecureRandom.uuid
 
 begin
   result = emails.emails_post(message, idempotency_key: idempotency_key)
-  puts "TransactionID: #{result.transaction_id}, MessageID: #{result.message_id}, Idempotency-Key: #{idempotency_key}"
+  puts "TransactionID: #{result.data.transaction_id}, MessageID: #{result.data.message_id}, Idempotency-Key: #{idempotency_key}"
 rescue ElasticEmail::ApiError => e
   abort "Elastic Email API error #{e.code}: #{e.response_body}"
 end

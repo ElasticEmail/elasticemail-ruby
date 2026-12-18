@@ -39,7 +39,7 @@ api_key = ENV['ELASTICEMAIL_API_KEY']
 abort 'Set the ELASTICEMAIL_API_KEY environment variable to your Elastic Email API key.' if api_key.to_s.empty?
 
 ElasticEmail.configure do |config|
-  config.api_key['X-ElasticEmail-ApiKey'] = api_key
+  config.api_key['X-Auth-Token'] = api_key
 end
 ```
 
@@ -52,7 +52,7 @@ contacts = ElasticEmail::ContactsApi.new
 List the email addresses of the contacts to delete:
 
 ```ruby
-payload = ElasticEmail::EmailsPayload.new(emails: ['johnsmith@domain.com'])
+payload = ElasticEmail::ContactSelectionByEmails.new(emails: ['johnsmith@domain.com'])
 ```
 
 Call `contacts_delete_post`:
@@ -71,8 +71,8 @@ end
 ```ruby
 # Delete Contacts
 #
-# Deletes contacts in bulk.
-# Pass either a list of emails or a rule, not both.
+# Deletes contacts in bulk, up to 1000 email addresses per request.
+# To delete the contacts a rule selects, use contacts_delete_by_rule_post.
 #
 # Required API key access level: ModifyContacts
 
@@ -82,12 +82,12 @@ api_key = ENV['ELASTICEMAIL_API_KEY']
 abort 'Set the ELASTICEMAIL_API_KEY environment variable to your Elastic Email API key.' if api_key.to_s.empty?
 
 ElasticEmail.configure do |config|
-  config.api_key['X-ElasticEmail-ApiKey'] = api_key
+  config.api_key['X-Auth-Token'] = api_key
 end
 
 contacts = ElasticEmail::ContactsApi.new
 
-payload = ElasticEmail::EmailsPayload.new(emails: ['johnsmith@domain.com'])
+payload = ElasticEmail::ContactSelectionByEmails.new(emails: ['johnsmith@domain.com'])
 
 begin
   contacts.contacts_delete_post(payload)

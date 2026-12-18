@@ -4,17 +4,17 @@
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **total_sent** | **Integer** | Total emails sent. | [optional] |
-| **total_opened** | **Integer** | Total emails opened. | [optional] |
-| **total_clicked** | **Integer** | Total emails clicked | [optional] |
-| **total_failed** | **Integer** | Total emails failed. | [optional] |
-| **last_sent** | **Time** | Last date when an email was sent to this contact | [optional] |
-| **last_opened** | **Time** | Date this contact last opened an email | [optional] |
-| **last_clicked** | **Time** | Date this contact last clicked an email | [optional] |
-| **last_failed** | **Time** | Last date when an email sent to this contact bounced | [optional] |
-| **last_ip** | **String** | IP from which this contact opened or clicked their email last time | [optional] |
-| **error_code** | **Integer** | Last RFC Error code if any occurred | [optional] |
-| **friendly_error_message** | **String** | Last RFC error message if any occurred | [optional] |
+| **total_sent** | **Integer** | How many emails were sent to the contact. |  |
+| **total_failed** | **Integer** | How many emails to the contact failed. |  |
+| **total_opened** | **Integer** | How many times the contact opened an email. |  |
+| **total_clicked** | **Integer** | How many times the contact clicked a link in an email. |  |
+| **last_sent** | **Time** | When an email was last sent to the contact. | [optional] |
+| **last_opened** | **Time** | When the contact last opened an email. | [optional] |
+| **last_clicked** | **Time** | When the contact last clicked a link in an email. | [optional] |
+| **last_failed** | **Time** | When an email to the contact last failed. | [optional] |
+| **last_ip** | **String** | The IP address of the contact&#39;s last open or click. | [optional] |
+| **error_code** | **Integer** | The error code of the last failed email, when recorded. | [optional] |
+| **friendly_error_message** | **String** | A readable description of the last failure, when recorded. | [optional] |
 
 ## Example
 
@@ -22,10 +22,10 @@
 require 'ElasticEmail'
 
 instance = ElasticEmail::ContactActivity.new(
-  total_sent: 1000,
-  total_opened: 1000,
-  total_clicked: 1000,
-  total_failed: 1000,
+  total_sent: null,
+  total_failed: null,
+  total_opened: null,
+  total_clicked: null,
   last_sent: null,
   last_opened: null,
   last_clicked: null,

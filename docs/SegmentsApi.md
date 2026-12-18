@@ -1,23 +1,23 @@
 # ElasticEmail::SegmentsApi
 
-All URIs are relative to *https://api.elasticemail.com/v4*
+All URIs are relative to *https://api.elasticemail.com/v5*
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
-| [**segments_by_name_delete**](SegmentsApi.md#segments_by_name_delete) | **DELETE** /segments/{name} | Delete Segment |
-| [**segments_by_name_get**](SegmentsApi.md#segments_by_name_get) | **GET** /segments/{name} | Load Segment |
-| [**segments_by_name_put**](SegmentsApi.md#segments_by_name_put) | **PUT** /segments/{name} | Update Segment |
-| [**segments_get**](SegmentsApi.md#segments_get) | **GET** /segments | Load Segments |
+| [**segments_by_segmentname_delete**](SegmentsApi.md#segments_by_segmentname_delete) | **DELETE** /segments/{segmentName} | Delete Segment |
+| [**segments_by_segmentname_get**](SegmentsApi.md#segments_by_segmentname_get) | **GET** /segments/{segmentName} | Get Segment |
+| [**segments_by_segmentname_patch**](SegmentsApi.md#segments_by_segmentname_patch) | **PATCH** /segments/{segmentName} | Update Segment |
+| [**segments_get**](SegmentsApi.md#segments_get) | **GET** /segments | List Segments |
 | [**segments_post**](SegmentsApi.md#segments_post) | **POST** /segments | Add Segment |
 
 
-## segments_by_name_delete
+## segments_by_segmentname_delete
 
-> segments_by_name_delete(name)
+> <Api5Envelope> segments_by_segmentname_delete(segment_name, opts)
 
 Delete Segment
 
-Delete an existing segment. Required Access Level: ModifyContacts
+Permanently deletes a segment. Its contacts are not changed. The built-in segment 'All Contacts' cannot be deleted. Required Access Level: ModifyContacts
 
 ### Examples
 
@@ -27,108 +27,41 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::SegmentsApi.new
-name = 'My Segment 1' # String | Name of your segment.
+segment_name = 'segment_name_example' # String | Exact segment name.
+opts = {
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
 
 begin
   # Delete Segment
-  api_instance.segments_by_name_delete(name)
-rescue ElasticEmail::ApiError => e
-  puts "Error when calling SegmentsApi->segments_by_name_delete: #{e}"
-end
-```
-
-#### Using the segments_by_name_delete_with_http_info variant
-
-This returns an Array which contains the response data (`nil` in this case), status code and headers.
-
-> <Array(nil, Integer, Hash)> segments_by_name_delete_with_http_info(name)
-
-```ruby
-begin
-  # Delete Segment
-  data, status_code, headers = api_instance.segments_by_name_delete_with_http_info(name)
-  p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
-rescue ElasticEmail::ApiError => e
-  puts "Error when calling SegmentsApi->segments_by_name_delete_with_http_info: #{e}"
-end
-```
-
-### Parameters
-
-| Name | Type | Description | Notes |
-| ---- | ---- | ----------- | ----- |
-| **name** | **String** | Name of your segment. |  |
-
-### Return type
-
-nil (empty response body)
-
-### Authorization
-
-[apikey](../README.md#apikey)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: Not defined
-
-
-## segments_by_name_get
-
-> <Segment> segments_by_name_get(name)
-
-Load Segment
-
-Returns details for the specified segment. Required Access Level: ViewContacts
-
-### Examples
-
-```ruby
-require 'time'
-require 'ElasticEmail'
-# setup authorization
-ElasticEmail.configure do |config|
-  # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
-  # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
-end
-
-api_instance = ElasticEmail::SegmentsApi.new
-name = 'name_example' # String | Name of the segment you want to load. Will load all contacts if the 'All Contacts' name has been provided
-
-begin
-  # Load Segment
-  result = api_instance.segments_by_name_get(name)
+  result = api_instance.segments_by_segmentname_delete(segment_name, opts)
   p result
 rescue ElasticEmail::ApiError => e
-  puts "Error when calling SegmentsApi->segments_by_name_get: #{e}"
+  puts "Error when calling SegmentsApi->segments_by_segmentname_delete: #{e}"
 end
 ```
 
-#### Using the segments_by_name_get_with_http_info variant
+#### Using the segments_by_segmentname_delete_with_http_info variant
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<Segment>, Integer, Hash)> segments_by_name_get_with_http_info(name)
+> <Array(<Api5Envelope>, Integer, Hash)> segments_by_segmentname_delete_with_http_info(segment_name, opts)
 
 ```ruby
 begin
-  # Load Segment
-  data, status_code, headers = api_instance.segments_by_name_get_with_http_info(name)
+  # Delete Segment
+  data, status_code, headers = api_instance.segments_by_segmentname_delete_with_http_info(segment_name, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <Segment>
+  p data # => <Api5Envelope>
 rescue ElasticEmail::ApiError => e
-  puts "Error when calling SegmentsApi->segments_by_name_get_with_http_info: #{e}"
+  puts "Error when calling SegmentsApi->segments_by_segmentname_delete_with_http_info: #{e}"
 end
 ```
 
@@ -136,11 +69,12 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **name** | **String** | Name of the segment you want to load. Will load all contacts if the &#39;All Contacts&#39; name has been provided |  |
+| **segment_name** | **String** | Exact segment name. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**Segment**](Segment.md)
+[**Api5Envelope**](Api5Envelope.md)
 
 ### Authorization
 
@@ -149,16 +83,91 @@ end
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 
 
-## segments_by_name_put
+## segments_by_segmentname_get
 
-> <Segment> segments_by_name_put(name, segment_payload)
+> <SegmentDetailsApi5Envelope> segments_by_segmentname_get(segment_name, opts)
+
+Get Segment
+
+Returns one segment. The name 'All Contacts' returns the built-in segment of every contact, which every account has. An account without marketing features has no other segments. Required Access Level: ViewContacts
+
+### Examples
+
+```ruby
+require 'time'
+require 'ElasticEmail'
+# setup authorization
+ElasticEmail.configure do |config|
+  # Configure API key authorization: apikey
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
+  # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
+end
+
+api_instance = ElasticEmail::SegmentsApi.new
+segment_name = 'segment_name_example' # String | Exact segment name.
+opts = {
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
+
+begin
+  # Get Segment
+  result = api_instance.segments_by_segmentname_get(segment_name, opts)
+  p result
+rescue ElasticEmail::ApiError => e
+  puts "Error when calling SegmentsApi->segments_by_segmentname_get: #{e}"
+end
+```
+
+#### Using the segments_by_segmentname_get_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<SegmentDetailsApi5Envelope>, Integer, Hash)> segments_by_segmentname_get_with_http_info(segment_name, opts)
+
+```ruby
+begin
+  # Get Segment
+  data, status_code, headers = api_instance.segments_by_segmentname_get_with_http_info(segment_name, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <SegmentDetailsApi5Envelope>
+rescue ElasticEmail::ApiError => e
+  puts "Error when calling SegmentsApi->segments_by_segmentname_get_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **segment_name** | **String** | Exact segment name. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
+
+### Return type
+
+[**SegmentDetailsApi5Envelope**](SegmentDetailsApi5Envelope.md)
+
+### Authorization
+
+[apikey](../README.md#apikey)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json, application/problem+json
+
+
+## segments_by_segmentname_patch
+
+> <SegmentDetailsApi5Envelope> segments_by_segmentname_patch(segment_name, segment_changes, opts)
 
 Update Segment
 
-Rename or change RULE for your segment. Required Access Level: ModifyContacts
+Renames a segment or changes its rule. Only the fields in the body change: a field left out, or sent as null, keeps its current value. A new rule needs at least one complete condition, as when the segment is created. Campaigns that use the segment follow a rename. The built-in segment 'All Contacts' cannot be changed. Required Access Level: ModifyContacts
 
 ### Examples
 
@@ -168,39 +177,42 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::SegmentsApi.new
-name = 'My Segment 1' # String | Name of your segment.
-segment_payload = ElasticEmail::SegmentPayload.new({name: 'name_example', rule: 'rule_example'}) # SegmentPayload | 
+segment_name = 'segment_name_example' # String | Exact current segment name.
+segment_changes = ElasticEmail::SegmentChanges.new # SegmentChanges | Values to change.
+opts = {
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
 
 begin
   # Update Segment
-  result = api_instance.segments_by_name_put(name, segment_payload)
+  result = api_instance.segments_by_segmentname_patch(segment_name, segment_changes, opts)
   p result
 rescue ElasticEmail::ApiError => e
-  puts "Error when calling SegmentsApi->segments_by_name_put: #{e}"
+  puts "Error when calling SegmentsApi->segments_by_segmentname_patch: #{e}"
 end
 ```
 
-#### Using the segments_by_name_put_with_http_info variant
+#### Using the segments_by_segmentname_patch_with_http_info variant
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<Segment>, Integer, Hash)> segments_by_name_put_with_http_info(name, segment_payload)
+> <Array(<SegmentDetailsApi5Envelope>, Integer, Hash)> segments_by_segmentname_patch_with_http_info(segment_name, segment_changes, opts)
 
 ```ruby
 begin
   # Update Segment
-  data, status_code, headers = api_instance.segments_by_name_put_with_http_info(name, segment_payload)
+  data, status_code, headers = api_instance.segments_by_segmentname_patch_with_http_info(segment_name, segment_changes, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <Segment>
+  p data # => <SegmentDetailsApi5Envelope>
 rescue ElasticEmail::ApiError => e
-  puts "Error when calling SegmentsApi->segments_by_name_put_with_http_info: #{e}"
+  puts "Error when calling SegmentsApi->segments_by_segmentname_patch_with_http_info: #{e}"
 end
 ```
 
@@ -208,12 +220,13 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **name** | **String** | Name of your segment. |  |
-| **segment_payload** | [**SegmentPayload**](SegmentPayload.md) |  |  |
+| **segment_name** | **String** | Exact current segment name. |  |
+| **segment_changes** | [**SegmentChanges**](SegmentChanges.md) | Values to change. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**Segment**](Segment.md)
+[**SegmentDetailsApi5Envelope**](SegmentDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -222,16 +235,16 @@ end
 ### HTTP request headers
 
 - **Content-Type**: application/json
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 
 
 ## segments_get
 
-> <Array<Segment>> segments_get(opts)
+> <SegmentDetailsListApi5Envelope> segments_get(opts)
 
-Load Segments
+List Segments
 
-Returns a list of all your available Segments. Required Access Level: ViewContacts
+Returns the account's segments, oldest first. The built-in segment 'All Contacts' is not listed; read it by name. An account without marketing features has no segments. Required Access Level: ViewContacts
 
 ### Examples
 
@@ -241,19 +254,20 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::SegmentsApi.new
 opts = {
-  limit: 100, # Integer | Maximum number of returned items.
-  offset: 20 # Integer | How many items should be returned ahead.
+  limit: 56, # Integer | How many segments to return.
+  offset: 56, # Integer | How many segments to skip.
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 }
 
 begin
-  # Load Segments
+  # List Segments
   result = api_instance.segments_get(opts)
   p result
 rescue ElasticEmail::ApiError => e
@@ -265,15 +279,15 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<Array<Segment>>, Integer, Hash)> segments_get_with_http_info(opts)
+> <Array(<SegmentDetailsListApi5Envelope>, Integer, Hash)> segments_get_with_http_info(opts)
 
 ```ruby
 begin
-  # Load Segments
+  # List Segments
   data, status_code, headers = api_instance.segments_get_with_http_info(opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <Array<Segment>>
+  p data # => <SegmentDetailsListApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SegmentsApi->segments_get_with_http_info: #{e}"
 end
@@ -283,12 +297,13 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **limit** | **Integer** | Maximum number of returned items. | [optional] |
-| **offset** | **Integer** | How many items should be returned ahead. | [optional] |
+| **limit** | **Integer** | How many segments to return. | [optional][default to 50] |
+| **offset** | **Integer** | How many segments to skip. | [optional][default to 0] |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**Array&lt;Segment&gt;**](Segment.md)
+[**SegmentDetailsListApi5Envelope**](SegmentDetailsListApi5Envelope.md)
 
 ### Authorization
 
@@ -297,16 +312,16 @@ end
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 
 
 ## segments_post
 
-> <Segment> segments_post(segment_payload)
+> <SegmentDetailsApi5Envelope> segments_post(segment_to_add, opts)
 
 Add Segment
 
-Add a new segment, based on specified RULE. Required Access Level: ModifyContacts
+Creates a segment from a rule with at least one complete condition. A rule with none, such as All, would select every contact and is refused: campaigns reach every contact through the built-in segment 'All Contacts'. Required Access Level: ModifyContacts
 
 ### Examples
 
@@ -316,17 +331,20 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::SegmentsApi.new
-segment_payload = ElasticEmail::SegmentPayload.new({name: 'name_example', rule: 'rule_example'}) # SegmentPayload | 
+segment_to_add = ElasticEmail::SegmentToAdd.new({name: 'name_example', rule: 'rule_example'}) # SegmentToAdd | The segment to create.
+opts = {
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
 
 begin
   # Add Segment
-  result = api_instance.segments_post(segment_payload)
+  result = api_instance.segments_post(segment_to_add, opts)
   p result
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SegmentsApi->segments_post: #{e}"
@@ -337,15 +355,15 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<Segment>, Integer, Hash)> segments_post_with_http_info(segment_payload)
+> <Array(<SegmentDetailsApi5Envelope>, Integer, Hash)> segments_post_with_http_info(segment_to_add, opts)
 
 ```ruby
 begin
   # Add Segment
-  data, status_code, headers = api_instance.segments_post_with_http_info(segment_payload)
+  data, status_code, headers = api_instance.segments_post_with_http_info(segment_to_add, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <Segment>
+  p data # => <SegmentDetailsApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SegmentsApi->segments_post_with_http_info: #{e}"
 end
@@ -355,11 +373,12 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **segment_payload** | [**SegmentPayload**](SegmentPayload.md) |  |  |
+| **segment_to_add** | [**SegmentToAdd**](SegmentToAdd.md) | The segment to create. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**Segment**](Segment.md)
+[**SegmentDetailsApi5Envelope**](SegmentDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -368,5 +387,5 @@ end
 ### HTTP request headers
 
 - **Content-Type**: application/json
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 

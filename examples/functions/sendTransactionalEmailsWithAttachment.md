@@ -42,7 +42,7 @@ api_key = ENV['ELASTICEMAIL_API_KEY']
 abort 'Set the ELASTICEMAIL_API_KEY environment variable to your Elastic Email API key.' if api_key.to_s.empty?
 
 ElasticEmail.configure do |config|
-  config.api_key['X-ElasticEmail-ApiKey'] = api_key
+  config.api_key['X-Auth-Token'] = api_key
 end
 ```
 
@@ -59,25 +59,24 @@ invoice_path = File.join(__dir__, 'invoice.pdf')
 abort "Attachment file not found: #{invoice_path}" unless File.exist?(invoice_path)
 ```
 
-Describe the message: recipients, content with both an HTML and a plain-text body, and the attachment. Attachment content is Base64; `pack('m0')` encodes it without line breaks. The `from` address must be on a domain you [verified in your Elastic Email account](https://docs.elasticemail.com/docs/verify-domain).
+Send every file in the request as a part named `attachments` (by default the client names them `attachments[0]`, `attachments[1]`, ...):
 
 ```ruby
-message = ElasticEmail::EmailTransactionalMessageData.new(
-  recipients: ElasticEmail::TransactionalRecipient.new(to: ['johnsmith@domain.com']),
+ElasticEmail.configure { |config| config.params_encoding = :multi }
+```
+
+Describe the message: the recipients, and the content with both an HTML and a plain-text body. The file is not part of the message: it goes as its own part of the same request. The `from` address must be on a domain you [verified in your Elastic Email account](https://docs.elasticemail.com/docs/verify-domain).
+
+```ruby
+message = ElasticEmail::TransactionalEmail.new(
+  recipients: ElasticEmail::TransactionalEmailRecipients.new(to: ['johnsmith@domain.com']),
   content: ElasticEmail::EmailContent.new(
     from: 'myemail@domain.com',
     reply_to: 'myemail@domain.com',
     subject: 'Example transactional email with attachment',
     body: [
-      ElasticEmail::BodyPart.new(content_type: ElasticEmail::BodyContentType::HTML, content: '<strong>Mail content.</strong>', charset: 'utf-8'),
-      ElasticEmail::BodyPart.new(content_type: ElasticEmail::BodyContentType::PLAIN_TEXT, content: 'Mail content.', charset: 'utf-8')
-    ],
-    attachments: [
-      ElasticEmail::MessageAttachment.new(
-        binary_content: [File.binread(invoice_path)].pack('m0'),
-        name: 'Invoice.pdf',
-        content_type: 'application/pdf'
-      )
+      ElasticEmail::EmailBodyPart.new(content_type: ElasticEmail::EmailBodyType::HTML, content: '<strong>Mail content.</strong>', charset: 'utf-8'),
+      ElasticEmail::EmailBodyPart.new(content_type: ElasticEmail::EmailBodyType::PLAIN_TEXT, content: 'Mail content.', charset: 'utf-8')
     ]
   )
 )
@@ -90,12 +89,14 @@ Create an idempotency key for this send with `SecureRandom.uuid`. If the request
 idempotency_key = SecureRandom.uuid
 ```
 
-Call `emails_transactional_post` with the key and print the TransactionID next to it:
+Call `emails_transactional_with_attachments_post` with the message as JSON, the file and the key, and print the TransactionID next to it:
 
 ```ruby
 begin
-  result = emails.emails_transactional_post(message, idempotency_key: idempotency_key)
-  puts "TransactionID: #{result.transaction_id}, MessageID: #{result.message_id}, Idempotency-Key: #{idempotency_key}"
+  result = File.open(invoice_path, 'rb') do |invoice|
+    emails.emails_transactional_with_attachments_post(message.to_hash.to_json, [invoice], idempotency_key: idempotency_key)
+  end
+  puts "TransactionID: #{result.data.transaction_id}, MessageID: #{result.data.message_id}, Idempotency-Key: #{idempotency_key}"
 rescue ElasticEmail::ApiError => e
   abort "Elastic Email API error #{e.code}: #{e.response_body}"
 end
@@ -118,7 +119,7 @@ api_key = ENV['ELASTICEMAIL_API_KEY']
 abort 'Set the ELASTICEMAIL_API_KEY environment variable to your Elastic Email API key.' if api_key.to_s.empty?
 
 ElasticEmail.configure do |config|
-  config.api_key['X-ElasticEmail-ApiKey'] = api_key
+  config.api_key['X-Auth-Token'] = api_key
 end
 
 emails = ElasticEmail::EmailsApi.new
@@ -126,22 +127,17 @@ emails = ElasticEmail::EmailsApi.new
 invoice_path = File.join(__dir__, 'invoice.pdf')
 abort "Attachment file not found: #{invoice_path}" unless File.exist?(invoice_path)
 
-message = ElasticEmail::EmailTransactionalMessageData.new(
-  recipients: ElasticEmail::TransactionalRecipient.new(to: ['johnsmith@domain.com']),
+ElasticEmail.configure { |config| config.params_encoding = :multi }
+
+message = ElasticEmail::TransactionalEmail.new(
+  recipients: ElasticEmail::TransactionalEmailRecipients.new(to: ['johnsmith@domain.com']),
   content: ElasticEmail::EmailContent.new(
     from: 'myemail@domain.com',
     reply_to: 'myemail@domain.com',
     subject: 'Example transactional email with attachment',
     body: [
-      ElasticEmail::BodyPart.new(content_type: ElasticEmail::BodyContentType::HTML, content: '<strong>Mail content.</strong>', charset: 'utf-8'),
-      ElasticEmail::BodyPart.new(content_type: ElasticEmail::BodyContentType::PLAIN_TEXT, content: 'Mail content.', charset: 'utf-8')
-    ],
-    attachments: [
-      ElasticEmail::MessageAttachment.new(
-        binary_content: [File.binread(invoice_path)].pack('m0'),
-        name: 'Invoice.pdf',
-        content_type: 'application/pdf'
-      )
+      ElasticEmail::EmailBodyPart.new(content_type: ElasticEmail::EmailBodyType::HTML, content: '<strong>Mail content.</strong>', charset: 'utf-8'),
+      ElasticEmail::EmailBodyPart.new(content_type: ElasticEmail::EmailBodyType::PLAIN_TEXT, content: 'Mail content.', charset: 'utf-8')
     ]
   )
 )
@@ -150,8 +146,10 @@ message = ElasticEmail::EmailTransactionalMessageData.new(
 idempotency_key = SecureRandom.uuid
 
 begin
-  result = emails.emails_transactional_post(message, idempotency_key: idempotency_key)
-  puts "TransactionID: #{result.transaction_id}, MessageID: #{result.message_id}, Idempotency-Key: #{idempotency_key}"
+  result = File.open(invoice_path, 'rb') do |invoice|
+    emails.emails_transactional_with_attachments_post(message.to_hash.to_json, [invoice], idempotency_key: idempotency_key)
+  end
+  puts "TransactionID: #{result.data.transaction_id}, MessageID: #{result.data.message_id}, Idempotency-Key: #{idempotency_key}"
 rescue ElasticEmail::ApiError => e
   abort "Elastic Email API error #{e.code}: #{e.response_body}"
 end

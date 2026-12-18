@@ -1,6 +1,6 @@
 # Ruby Snippets
 
-Short, runnable scripts for the Elastic Email REST API v4, written with the [`ElasticEmail`](https://rubygems.org/gems/ElasticEmail) gem. Each script in [`functions/`](functions) does one thing and has a step-by-step readme next to it.
+Short, runnable scripts for the Elastic Email REST API v5, written with the [`ElasticEmail`](https://rubygems.org/gems/ElasticEmail) gem. Each script in [`functions/`](functions) does one thing and has a step-by-step readme next to it.
 
 ## Prepare your environment
 
