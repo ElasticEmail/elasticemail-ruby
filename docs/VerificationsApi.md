@@ -1,28 +1,29 @@
 # ElasticEmail::VerificationsApi
 
-All URIs are relative to *https://api.elasticemail.com/v4*
+All URIs are relative to *https://api.elasticemail.com/v5*
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
-| [**verifications_by_email_delete**](VerificationsApi.md#verifications_by_email_delete) | **DELETE** /verifications/{email} | Delete Email Verification Result |
-| [**verifications_by_email_get**](VerificationsApi.md#verifications_by_email_get) | **GET** /verifications/{email} | Get Email Verification Result |
+| [**verifications_by_email_delete**](VerificationsApi.md#verifications_by_email_delete) | **DELETE** /verifications/{email} | Delete Email Verification |
+| [**verifications_by_email_get**](VerificationsApi.md#verifications_by_email_get) | **GET** /verifications/{email} | Get Email Verification |
 | [**verifications_by_email_post**](VerificationsApi.md#verifications_by_email_post) | **POST** /verifications/{email} | Verify Email |
-| [**verifications_files_by_id_delete**](VerificationsApi.md#verifications_files_by_id_delete) | **DELETE** /verifications/files/{id} | Delete File Verification Result |
-| [**verifications_files_by_id_result_download_get**](VerificationsApi.md#verifications_files_by_id_result_download_get) | **GET** /verifications/files/{id}/result/download | Download File Verification Result |
-| [**verifications_files_by_id_result_get**](VerificationsApi.md#verifications_files_by_id_result_get) | **GET** /verifications/files/{id}/result | Get Detailed File Verification Result |
-| [**verifications_files_by_id_verification_post**](VerificationsApi.md#verifications_files_by_id_verification_post) | **POST** /verifications/files/{id}/verification | Start verification |
-| [**verifications_files_post**](VerificationsApi.md#verifications_files_post) | **POST** /verifications/files | Upload File with Emails |
-| [**verifications_files_result_get**](VerificationsApi.md#verifications_files_result_get) | **GET** /verifications/files/result | Get Files Verification Results |
-| [**verifications_get**](VerificationsApi.md#verifications_get) | **GET** /verifications | Get Emails Verification Results |
+| [**verifications_files_by_id_delete**](VerificationsApi.md#verifications_files_by_id_delete) | **DELETE** /verifications/files/{id} | Delete Verification File |
+| [**verifications_files_by_id_download_get**](VerificationsApi.md#verifications_files_by_id_download_get) | **GET** /verifications/files/{id}/download | Get Verification File Download |
+| [**verifications_files_by_id_get**](VerificationsApi.md#verifications_files_by_id_get) | **GET** /verifications/files/{id} | Get Verification File |
+| [**verifications_files_by_id_results_get**](VerificationsApi.md#verifications_files_by_id_results_get) | **GET** /verifications/files/{id}/results | List Verification File Results |
+| [**verifications_files_by_id_start_post**](VerificationsApi.md#verifications_files_by_id_start_post) | **POST** /verifications/files/{id}/start | Start Verification File |
+| [**verifications_files_get**](VerificationsApi.md#verifications_files_get) | **GET** /verifications/files | List Verification Files |
+| [**verifications_files_post**](VerificationsApi.md#verifications_files_post) | **POST** /verifications/files | Upload Verification File |
+| [**verifications_get**](VerificationsApi.md#verifications_get) | **GET** /verifications | List Email Verifications |
 
 
 ## verifications_by_email_delete
 
-> verifications_by_email_delete(email)
+> <EmailVerificationApi5Envelope> verifications_by_email_delete(email, opts)
 
-Delete Email Verification Result
+Delete Email Verification
 
-Delete a result with given email if exists. Required Access Level: VerifyEmails
+Permanently deletes the recorded result for one email address. Required Access Level: VerifyEmails
 
 ### Examples
 
@@ -32,17 +33,21 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::VerificationsApi.new
-email = 'email_example' # String | Email address to verification
+email = 'email_example' # String | Email address whose result to delete.
+opts = {
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
 
 begin
-  # Delete Email Verification Result
-  api_instance.verifications_by_email_delete(email)
+  # Delete Email Verification
+  result = api_instance.verifications_by_email_delete(email, opts)
+  p result
 rescue ElasticEmail::ApiError => e
   puts "Error when calling VerificationsApi->verifications_by_email_delete: #{e}"
 end
@@ -50,17 +55,17 @@ end
 
 #### Using the verifications_by_email_delete_with_http_info variant
 
-This returns an Array which contains the response data (`nil` in this case), status code and headers.
+This returns an Array which contains the response data, status code and headers.
 
-> <Array(nil, Integer, Hash)> verifications_by_email_delete_with_http_info(email)
+> <Array(<EmailVerificationApi5Envelope>, Integer, Hash)> verifications_by_email_delete_with_http_info(email, opts)
 
 ```ruby
 begin
-  # Delete Email Verification Result
-  data, status_code, headers = api_instance.verifications_by_email_delete_with_http_info(email)
+  # Delete Email Verification
+  data, status_code, headers = api_instance.verifications_by_email_delete_with_http_info(email, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => nil
+  p data # => <EmailVerificationApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling VerificationsApi->verifications_by_email_delete_with_http_info: #{e}"
 end
@@ -70,11 +75,12 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **email** | **String** | Email address to verification |  |
+| **email** | **String** | Email address whose result to delete. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-nil (empty response body)
+[**EmailVerificationApi5Envelope**](EmailVerificationApi5Envelope.md)
 
 ### Authorization
 
@@ -83,16 +89,16 @@ nil (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: application/json, application/problem+json
 
 
 ## verifications_by_email_get
 
-> <EmailValidationResult> verifications_by_email_get(email)
+> <EmailVerificationApi5Envelope> verifications_by_email_get(email, opts)
 
-Get Email Verification Result
+Get Email Verification
 
-Returns a result of verified email. Required Access Level: ViewVerifyEmails
+Returns the recorded result for one email address. Required Access Level: ViewVerifyEmails
 
 ### Examples
 
@@ -102,17 +108,20 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::VerificationsApi.new
-email = 'email_example' # String | Email address to view verification result of
+email = 'email_example' # String | Email address whose result to return.
+opts = {
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
 
 begin
-  # Get Email Verification Result
-  result = api_instance.verifications_by_email_get(email)
+  # Get Email Verification
+  result = api_instance.verifications_by_email_get(email, opts)
   p result
 rescue ElasticEmail::ApiError => e
   puts "Error when calling VerificationsApi->verifications_by_email_get: #{e}"
@@ -123,15 +132,15 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<EmailValidationResult>, Integer, Hash)> verifications_by_email_get_with_http_info(email)
+> <Array(<EmailVerificationApi5Envelope>, Integer, Hash)> verifications_by_email_get_with_http_info(email, opts)
 
 ```ruby
 begin
-  # Get Email Verification Result
-  data, status_code, headers = api_instance.verifications_by_email_get_with_http_info(email)
+  # Get Email Verification
+  data, status_code, headers = api_instance.verifications_by_email_get_with_http_info(email, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <EmailValidationResult>
+  p data # => <EmailVerificationApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling VerificationsApi->verifications_by_email_get_with_http_info: #{e}"
 end
@@ -141,11 +150,12 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **email** | **String** | Email address to view verification result of |  |
+| **email** | **String** | Email address whose result to return. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**EmailValidationResult**](EmailValidationResult.md)
+[**EmailVerificationApi5Envelope**](EmailVerificationApi5Envelope.md)
 
 ### Authorization
 
@@ -154,16 +164,16 @@ end
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 
 
 ## verifications_by_email_post
 
-> <EmailValidationResult> verifications_by_email_post(email)
+> <EmailVerificationApi5Envelope> verifications_by_email_post(email, opts)
 
 Verify Email
 
-Verify single email address and returns result of verification. Required Access Level: VerifyEmails
+Verifies one email address immediately and records its result for later retrieval. Required Access Level: VerifyEmails
 
 ### Examples
 
@@ -173,17 +183,20 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::VerificationsApi.new
-email = 'email_example' # String | Email address to verify
+email = 'email_example' # String | Email address to verify.
+opts = {
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
 
 begin
   # Verify Email
-  result = api_instance.verifications_by_email_post(email)
+  result = api_instance.verifications_by_email_post(email, opts)
   p result
 rescue ElasticEmail::ApiError => e
   puts "Error when calling VerificationsApi->verifications_by_email_post: #{e}"
@@ -194,15 +207,15 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<EmailValidationResult>, Integer, Hash)> verifications_by_email_post_with_http_info(email)
+> <Array(<EmailVerificationApi5Envelope>, Integer, Hash)> verifications_by_email_post_with_http_info(email, opts)
 
 ```ruby
 begin
   # Verify Email
-  data, status_code, headers = api_instance.verifications_by_email_post_with_http_info(email)
+  data, status_code, headers = api_instance.verifications_by_email_post_with_http_info(email, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <EmailValidationResult>
+  p data # => <EmailVerificationApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling VerificationsApi->verifications_by_email_post_with_http_info: #{e}"
 end
@@ -212,11 +225,12 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **email** | **String** | Email address to verify |  |
+| **email** | **String** | Email address to verify. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**EmailValidationResult**](EmailValidationResult.md)
+[**EmailVerificationApi5Envelope**](EmailVerificationApi5Envelope.md)
 
 ### Authorization
 
@@ -225,16 +239,16 @@ end
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 
 
 ## verifications_files_by_id_delete
 
-> verifications_files_by_id_delete(id)
+> <VerificationFileApi5Envelope> verifications_files_by_id_delete(id, opts)
 
-Delete File Verification Result
+Delete Verification File
 
-Delete Verification Results if they exist. Required Access Level: VerifyEmails
+Permanently deletes an uploaded verification file and its results. Required Access Level: VerifyEmails
 
 ### Examples
 
@@ -244,17 +258,21 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::VerificationsApi.new
-id = 'E33EBA7A-C20D-4D3D-8F2F-5EEF42F58E6F' # String | ID of the exported file
+id = 'id_example' # String | Verification file identifier.
+opts = {
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
 
 begin
-  # Delete File Verification Result
-  api_instance.verifications_files_by_id_delete(id)
+  # Delete Verification File
+  result = api_instance.verifications_files_by_id_delete(id, opts)
+  p result
 rescue ElasticEmail::ApiError => e
   puts "Error when calling VerificationsApi->verifications_files_by_id_delete: #{e}"
 end
@@ -262,17 +280,17 @@ end
 
 #### Using the verifications_files_by_id_delete_with_http_info variant
 
-This returns an Array which contains the response data (`nil` in this case), status code and headers.
+This returns an Array which contains the response data, status code and headers.
 
-> <Array(nil, Integer, Hash)> verifications_files_by_id_delete_with_http_info(id)
+> <Array(<VerificationFileApi5Envelope>, Integer, Hash)> verifications_files_by_id_delete_with_http_info(id, opts)
 
 ```ruby
 begin
-  # Delete File Verification Result
-  data, status_code, headers = api_instance.verifications_files_by_id_delete_with_http_info(id)
+  # Delete Verification File
+  data, status_code, headers = api_instance.verifications_files_by_id_delete_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => nil
+  p data # => <VerificationFileApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling VerificationsApi->verifications_files_by_id_delete_with_http_info: #{e}"
 end
@@ -282,11 +300,12 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **id** | **String** | ID of the exported file |  |
+| **id** | **String** | Verification file identifier. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-nil (empty response body)
+[**VerificationFileApi5Envelope**](VerificationFileApi5Envelope.md)
 
 ### Authorization
 
@@ -295,16 +314,16 @@ nil (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: application/json, application/problem+json
 
 
-## verifications_files_by_id_result_download_get
+## verifications_files_by_id_download_get
 
-> File verifications_files_by_id_result_download_get(id)
+> <VerificationFileDownloadApi5Envelope> verifications_files_by_id_download_get(id, opts)
 
-Download File Verification Result
+Get Verification File Download
 
-Download verification results as a ZIP file. Required Access Level: ViewVerifyEmails
+Returns the direct ZIP download URL for a completed verification file. This preserves the v5 JSON envelope while the result itself stays binary. Required Access Level: ViewVerifyEmails
 
 ### Examples
 
@@ -314,113 +333,41 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::VerificationsApi.new
-id = 'id_example' # String | Verification ID to download
-
-begin
-  # Download File Verification Result
-  result = api_instance.verifications_files_by_id_result_download_get(id)
-  p result
-rescue ElasticEmail::ApiError => e
-  puts "Error when calling VerificationsApi->verifications_files_by_id_result_download_get: #{e}"
-end
-```
-
-#### Using the verifications_files_by_id_result_download_get_with_http_info variant
-
-This returns an Array which contains the response data, status code and headers.
-
-> <Array(File, Integer, Hash)> verifications_files_by_id_result_download_get_with_http_info(id)
-
-```ruby
-begin
-  # Download File Verification Result
-  data, status_code, headers = api_instance.verifications_files_by_id_result_download_get_with_http_info(id)
-  p status_code # => 2xx
-  p headers # => { ... }
-  p data # => File
-rescue ElasticEmail::ApiError => e
-  puts "Error when calling VerificationsApi->verifications_files_by_id_result_download_get_with_http_info: #{e}"
-end
-```
-
-### Parameters
-
-| Name | Type | Description | Notes |
-| ---- | ---- | ----------- | ----- |
-| **id** | **String** | Verification ID to download |  |
-
-### Return type
-
-**File**
-
-### Authorization
-
-[apikey](../README.md#apikey)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: application/*
-
-
-## verifications_files_by_id_result_get
-
-> <VerificationFileResultDetails> verifications_files_by_id_result_get(id, opts)
-
-Get Detailed File Verification Result
-
-Returns status and results (if verified) of file with given ID. Required Access Level: ViewVerifyEmails
-
-### Examples
-
-```ruby
-require 'time'
-require 'ElasticEmail'
-# setup authorization
-ElasticEmail.configure do |config|
-  # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
-  # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
-end
-
-api_instance = ElasticEmail::VerificationsApi.new
-id = 'id_example' # String | ID of the Verification to display status of
+id = 'id_example' # String | Completed verification file identifier.
 opts = {
-  limit: 56, # Integer | Maximum number of returned email verification results
-  offset: 56 # Integer | How many result items should be returned ahead
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 }
 
 begin
-  # Get Detailed File Verification Result
-  result = api_instance.verifications_files_by_id_result_get(id, opts)
+  # Get Verification File Download
+  result = api_instance.verifications_files_by_id_download_get(id, opts)
   p result
 rescue ElasticEmail::ApiError => e
-  puts "Error when calling VerificationsApi->verifications_files_by_id_result_get: #{e}"
+  puts "Error when calling VerificationsApi->verifications_files_by_id_download_get: #{e}"
 end
 ```
 
-#### Using the verifications_files_by_id_result_get_with_http_info variant
+#### Using the verifications_files_by_id_download_get_with_http_info variant
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<VerificationFileResultDetails>, Integer, Hash)> verifications_files_by_id_result_get_with_http_info(id, opts)
+> <Array(<VerificationFileDownloadApi5Envelope>, Integer, Hash)> verifications_files_by_id_download_get_with_http_info(id, opts)
 
 ```ruby
 begin
-  # Get Detailed File Verification Result
-  data, status_code, headers = api_instance.verifications_files_by_id_result_get_with_http_info(id, opts)
+  # Get Verification File Download
+  data, status_code, headers = api_instance.verifications_files_by_id_download_get_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <VerificationFileResultDetails>
+  p data # => <VerificationFileDownloadApi5Envelope>
 rescue ElasticEmail::ApiError => e
-  puts "Error when calling VerificationsApi->verifications_files_by_id_result_get_with_http_info: #{e}"
+  puts "Error when calling VerificationsApi->verifications_files_by_id_download_get_with_http_info: #{e}"
 end
 ```
 
@@ -428,13 +375,12 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **id** | **String** | ID of the Verification to display status of |  |
-| **limit** | **Integer** | Maximum number of returned email verification results | [optional] |
-| **offset** | **Integer** | How many result items should be returned ahead | [optional] |
+| **id** | **String** | Completed verification file identifier. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**VerificationFileResultDetails**](VerificationFileResultDetails.md)
+[**VerificationFileDownloadApi5Envelope**](VerificationFileDownloadApi5Envelope.md)
 
 ### Authorization
 
@@ -443,16 +389,16 @@ end
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 
 
-## verifications_files_by_id_verification_post
+## verifications_files_by_id_get
 
-> verifications_files_by_id_verification_post(id)
+> <VerificationFileApi5Envelope> verifications_files_by_id_get(id, opts)
 
-Start verification
+Get Verification File
 
-Start a verification of the previously uploaded file with emails. Required Access Level: VerifyEmails
+Returns a verification file's state. While it is processing, follow poll; when complete, follow the results or download step. Required Access Level: ViewVerifyEmails
 
 ### Examples
 
@@ -462,37 +408,41 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::VerificationsApi.new
-id = 'id_example' # String | File ID to start verification
+id = 'id_example' # String | Verification file identifier.
+opts = {
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
 
 begin
-  # Start verification
-  api_instance.verifications_files_by_id_verification_post(id)
+  # Get Verification File
+  result = api_instance.verifications_files_by_id_get(id, opts)
+  p result
 rescue ElasticEmail::ApiError => e
-  puts "Error when calling VerificationsApi->verifications_files_by_id_verification_post: #{e}"
+  puts "Error when calling VerificationsApi->verifications_files_by_id_get: #{e}"
 end
 ```
 
-#### Using the verifications_files_by_id_verification_post_with_http_info variant
+#### Using the verifications_files_by_id_get_with_http_info variant
 
-This returns an Array which contains the response data (`nil` in this case), status code and headers.
+This returns an Array which contains the response data, status code and headers.
 
-> <Array(nil, Integer, Hash)> verifications_files_by_id_verification_post_with_http_info(id)
+> <Array(<VerificationFileApi5Envelope>, Integer, Hash)> verifications_files_by_id_get_with_http_info(id, opts)
 
 ```ruby
 begin
-  # Start verification
-  data, status_code, headers = api_instance.verifications_files_by_id_verification_post_with_http_info(id)
+  # Get Verification File
+  data, status_code, headers = api_instance.verifications_files_by_id_get_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => nil
+  p data # => <VerificationFileApi5Envelope>
 rescue ElasticEmail::ApiError => e
-  puts "Error when calling VerificationsApi->verifications_files_by_id_verification_post_with_http_info: #{e}"
+  puts "Error when calling VerificationsApi->verifications_files_by_id_get_with_http_info: #{e}"
 end
 ```
 
@@ -500,11 +450,12 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **id** | **String** | File ID to start verification |  |
+| **id** | **String** | Verification file identifier. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-nil (empty response body)
+[**VerificationFileApi5Envelope**](VerificationFileApi5Envelope.md)
 
 ### Authorization
 
@@ -513,16 +464,247 @@ nil (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: application/json, application/problem+json
+
+
+## verifications_files_by_id_results_get
+
+> <EmailVerificationListApi5Envelope> verifications_files_by_id_results_get(id, opts)
+
+List Verification File Results
+
+Returns a page of verified addresses from a completed verification file. When the file is still processing, follow poll on the empty page. Required Access Level: ViewVerifyEmails
+
+### Examples
+
+```ruby
+require 'time'
+require 'ElasticEmail'
+# setup authorization
+ElasticEmail.configure do |config|
+  # Configure API key authorization: apikey
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
+  # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
+end
+
+api_instance = ElasticEmail::VerificationsApi.new
+id = 'id_example' # String | Verification file identifier.
+opts = {
+  limit: 56, # Integer | Maximum number of result rows to return.
+  offset: 56, # Integer | Number of result rows to skip.
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
+
+begin
+  # List Verification File Results
+  result = api_instance.verifications_files_by_id_results_get(id, opts)
+  p result
+rescue ElasticEmail::ApiError => e
+  puts "Error when calling VerificationsApi->verifications_files_by_id_results_get: #{e}"
+end
+```
+
+#### Using the verifications_files_by_id_results_get_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<EmailVerificationListApi5Envelope>, Integer, Hash)> verifications_files_by_id_results_get_with_http_info(id, opts)
+
+```ruby
+begin
+  # List Verification File Results
+  data, status_code, headers = api_instance.verifications_files_by_id_results_get_with_http_info(id, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <EmailVerificationListApi5Envelope>
+rescue ElasticEmail::ApiError => e
+  puts "Error when calling VerificationsApi->verifications_files_by_id_results_get_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **String** | Verification file identifier. |  |
+| **limit** | **Integer** | Maximum number of result rows to return. | [optional][default to 50] |
+| **offset** | **Integer** | Number of result rows to skip. | [optional][default to 0] |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
+
+### Return type
+
+[**EmailVerificationListApi5Envelope**](EmailVerificationListApi5Envelope.md)
+
+### Authorization
+
+[apikey](../README.md#apikey)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json, application/problem+json
+
+
+## verifications_files_by_id_start_post
+
+> <VerificationFileStartApi5Envelope> verifications_files_by_id_start_post(id, opts)
+
+Start Verification File
+
+Starts asynchronous verification of an uploaded file. This consumes verification credits; follow poll until the file completes. Required Access Level: VerifyEmails
+
+### Examples
+
+```ruby
+require 'time'
+require 'ElasticEmail'
+# setup authorization
+ElasticEmail.configure do |config|
+  # Configure API key authorization: apikey
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
+  # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
+end
+
+api_instance = ElasticEmail::VerificationsApi.new
+id = 'id_example' # String | Verification file identifier.
+opts = {
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
+
+begin
+  # Start Verification File
+  result = api_instance.verifications_files_by_id_start_post(id, opts)
+  p result
+rescue ElasticEmail::ApiError => e
+  puts "Error when calling VerificationsApi->verifications_files_by_id_start_post: #{e}"
+end
+```
+
+#### Using the verifications_files_by_id_start_post_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<VerificationFileStartApi5Envelope>, Integer, Hash)> verifications_files_by_id_start_post_with_http_info(id, opts)
+
+```ruby
+begin
+  # Start Verification File
+  data, status_code, headers = api_instance.verifications_files_by_id_start_post_with_http_info(id, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <VerificationFileStartApi5Envelope>
+rescue ElasticEmail::ApiError => e
+  puts "Error when calling VerificationsApi->verifications_files_by_id_start_post_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **String** | Verification file identifier. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
+
+### Return type
+
+[**VerificationFileStartApi5Envelope**](VerificationFileStartApi5Envelope.md)
+
+### Authorization
+
+[apikey](../README.md#apikey)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json, application/problem+json
+
+
+## verifications_files_get
+
+> <VerificationFileListApi5Envelope> verifications_files_get(opts)
+
+List Verification Files
+
+Returns a page of uploaded verification files. Follow the page.next operation when page.has_more is true. Required Access Level: ViewVerifyEmails
+
+### Examples
+
+```ruby
+require 'time'
+require 'ElasticEmail'
+# setup authorization
+ElasticEmail.configure do |config|
+  # Configure API key authorization: apikey
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
+  # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
+end
+
+api_instance = ElasticEmail::VerificationsApi.new
+opts = {
+  limit: 56, # Integer | Maximum number of files to return.
+  offset: 56, # Integer | Number of files to skip.
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
+
+begin
+  # List Verification Files
+  result = api_instance.verifications_files_get(opts)
+  p result
+rescue ElasticEmail::ApiError => e
+  puts "Error when calling VerificationsApi->verifications_files_get: #{e}"
+end
+```
+
+#### Using the verifications_files_get_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<VerificationFileListApi5Envelope>, Integer, Hash)> verifications_files_get_with_http_info(opts)
+
+```ruby
+begin
+  # List Verification Files
+  data, status_code, headers = api_instance.verifications_files_get_with_http_info(opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <VerificationFileListApi5Envelope>
+rescue ElasticEmail::ApiError => e
+  puts "Error when calling VerificationsApi->verifications_files_get_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **limit** | **Integer** | Maximum number of files to return. | [optional][default to 50] |
+| **offset** | **Integer** | Number of files to skip. | [optional][default to 0] |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
+
+### Return type
+
+[**VerificationFileListApi5Envelope**](VerificationFileListApi5Envelope.md)
+
+### Authorization
+
+[apikey](../README.md#apikey)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json, application/problem+json
 
 
 ## verifications_files_post
 
-> <VerificationFileResult> verifications_files_post(opts)
+> <VerificationFileApi5Envelope> verifications_files_post(body, opts)
 
-Upload File with Emails
+Upload Verification File
 
-Uploads a CSV file with list of emails that can then be triggered for verification. An 'email' column is required. Required Access Level: VerifyEmails
+Uploads a CSV file with an email or e-mail column. Send the file's raw bytes as the whole request body, then follow the start step. Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. Required Access Level: VerifyEmails
 
 ### Examples
 
@@ -532,19 +714,21 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::VerificationsApi.new
+body = File.new('/path/to/some/file') # File | Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. CSV file sent as the raw request body.
 opts = {
-  file: File.new('/path/to/some/file') # File | 
+  content_disposition: 'content_disposition_example', # String | The file's name, as attachment; filename=\"name.ext\" (or filename*= for a non-ASCII name).
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 }
 
 begin
-  # Upload File with Emails
-  result = api_instance.verifications_files_post(opts)
+  # Upload Verification File
+  result = api_instance.verifications_files_post(body, opts)
   p result
 rescue ElasticEmail::ApiError => e
   puts "Error when calling VerificationsApi->verifications_files_post: #{e}"
@@ -555,15 +739,15 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<VerificationFileResult>, Integer, Hash)> verifications_files_post_with_http_info(opts)
+> <Array(<VerificationFileApi5Envelope>, Integer, Hash)> verifications_files_post_with_http_info(body, opts)
 
 ```ruby
 begin
-  # Upload File with Emails
-  data, status_code, headers = api_instance.verifications_files_post_with_http_info(opts)
+  # Upload Verification File
+  data, status_code, headers = api_instance.verifications_files_post_with_http_info(body, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <VerificationFileResult>
+  p data # => <VerificationFileApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling VerificationsApi->verifications_files_post_with_http_info: #{e}"
 end
@@ -573,11 +757,13 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **file** | **File** |  | [optional] |
+| **body** | **File** | Send the file&#39;s raw bytes as the whole body, not JSON or multipart, with the file&#39;s own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation&#39;s other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. CSV file sent as the raw request body. |  |
+| **content_disposition** | **String** | The file&#39;s name, as attachment; filename&#x3D;\&quot;name.ext\&quot; (or filename*&#x3D; for a non-ASCII name). | [optional] |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**VerificationFileResult**](VerificationFileResult.md)
+[**VerificationFileApi5Envelope**](VerificationFileApi5Envelope.md)
 
 ### Authorization
 
@@ -585,85 +771,17 @@ end
 
 ### HTTP request headers
 
-- **Content-Type**: multipart/form-data
-- **Accept**: application/json
-
-
-## verifications_files_result_get
-
-> <Array<VerificationFileResult>> verifications_files_result_get
-
-Get Files Verification Results
-
-Returns a list of uploaded files, their statuses and results. Required Access Level: ViewVerifyEmails
-
-### Examples
-
-```ruby
-require 'time'
-require 'ElasticEmail'
-# setup authorization
-ElasticEmail.configure do |config|
-  # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
-  # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
-end
-
-api_instance = ElasticEmail::VerificationsApi.new
-
-begin
-  # Get Files Verification Results
-  result = api_instance.verifications_files_result_get
-  p result
-rescue ElasticEmail::ApiError => e
-  puts "Error when calling VerificationsApi->verifications_files_result_get: #{e}"
-end
-```
-
-#### Using the verifications_files_result_get_with_http_info variant
-
-This returns an Array which contains the response data, status code and headers.
-
-> <Array(<Array<VerificationFileResult>>, Integer, Hash)> verifications_files_result_get_with_http_info
-
-```ruby
-begin
-  # Get Files Verification Results
-  data, status_code, headers = api_instance.verifications_files_result_get_with_http_info
-  p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <Array<VerificationFileResult>>
-rescue ElasticEmail::ApiError => e
-  puts "Error when calling VerificationsApi->verifications_files_result_get_with_http_info: #{e}"
-end
-```
-
-### Parameters
-
-This endpoint does not need any parameter.
-
-### Return type
-
-[**Array&lt;VerificationFileResult&gt;**](VerificationFileResult.md)
-
-### Authorization
-
-[apikey](../README.md#apikey)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: application/json
+- **Content-Type**: application/octet-stream
+- **Accept**: application/json, application/problem+json
 
 
 ## verifications_get
 
-> <Array<EmailValidationResult>> verifications_get(opts)
+> <EmailVerificationListApi5Envelope> verifications_get(opts)
 
-Get Emails Verification Results
+List Email Verifications
 
-Returns a results of all verified single emails. Required Access Level: ViewVerifyEmails
+Returns a page of the account's recorded single-email verification results. Required Access Level: ViewVerifyEmails
 
 ### Examples
 
@@ -673,19 +791,20 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::VerificationsApi.new
 opts = {
-  limit: 100, # Integer | Maximum number of returned items.
-  offset: 20 # Integer | How many items should be returned ahead.
+  limit: 56, # Integer | Maximum number of results to return.
+  offset: 56, # Integer | Number of results to skip.
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 }
 
 begin
-  # Get Emails Verification Results
+  # List Email Verifications
   result = api_instance.verifications_get(opts)
   p result
 rescue ElasticEmail::ApiError => e
@@ -697,15 +816,15 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<Array<EmailValidationResult>>, Integer, Hash)> verifications_get_with_http_info(opts)
+> <Array(<EmailVerificationListApi5Envelope>, Integer, Hash)> verifications_get_with_http_info(opts)
 
 ```ruby
 begin
-  # Get Emails Verification Results
+  # List Email Verifications
   data, status_code, headers = api_instance.verifications_get_with_http_info(opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <Array<EmailValidationResult>>
+  p data # => <EmailVerificationListApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling VerificationsApi->verifications_get_with_http_info: #{e}"
 end
@@ -715,12 +834,13 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **limit** | **Integer** | Maximum number of returned items. | [optional] |
-| **offset** | **Integer** | How many items should be returned ahead. | [optional] |
+| **limit** | **Integer** | Maximum number of results to return. | [optional][default to 50] |
+| **offset** | **Integer** | Number of results to skip. | [optional][default to 0] |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**Array&lt;EmailValidationResult&gt;**](EmailValidationResult.md)
+[**EmailVerificationListApi5Envelope**](EmailVerificationListApi5Envelope.md)
 
 ### Authorization
 
@@ -729,5 +849,5 @@ end
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 

@@ -4,18 +4,17 @@
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **body** | [**Array&lt;BodyPart&gt;**](BodyPart.md) | List of e-mail body parts, with user-provided MIME types (text/html, text/plain etc) | [optional] |
-| **merge** | **Hash&lt;String, String&gt;** | A key-value collection of custom merge fields, shared between recipients. Should be used in e-mail body like so: {firstname}, {lastname} etc. | [optional] |
-| **attachments** | [**Array&lt;MessageAttachment&gt;**](MessageAttachment.md) | Attachments provided by sending binary data | [optional] |
-| **headers** | **Hash&lt;String, String&gt;** | A key-value collection of custom e-mail headers. | [optional] |
-| **postback** | **String** | Postback header. | [optional] |
-| **envelope_from** | **String** | E-mail with an optional name to be used as the envelope from address (e.g.: John Doe &lt;email@domain.com&gt;) | [optional] |
-| **from** | **String** | Your e-mail with an optional name (e.g.: John Doe &lt;email@domain.com&gt;) |  |
-| **reply_to** | **String** | To what addresses should the recipients reply to (e.g. John Doe &lt;email@domain.com&gt;) | [optional] |
-| **subject** | **String** | Default subject of email. | [optional] |
-| **template_name** | **String** | Name of template. | [optional] |
-| **attach_files** | **Array&lt;String&gt;** | Names of previously uploaded files that should be sent as downloadable attachments | [optional] |
-| **utm** | [**Utm**](Utm.md) |  | [optional] |
+| **from** | **String** | The sender, with an optional name, e.g. John Doe &lt;john@example.com&gt;. Its domain must be verified on the account. May be left out when TemplateName names a template that has a sender. | [optional] |
+| **reply_to** | **String** | Where replies go, with an optional name, e.g. Support &lt;support@example.com&gt;. | [optional] |
+| **subject** | **String** | The subject line. | [optional] |
+| **template_name** | **String** | Name of a template on the account to send. Body parts given as well replace the template&#39;s own. | [optional] |
+| **body** | [**Array&lt;EmailBodyPart&gt;**](EmailBodyPart.md) | The body, at most one part of each type. | [optional] |
+| **merge** | [**Array&lt;EmailMergeField&gt;**](EmailMergeField.md) | Merge fields shared by every recipient, used in the content as {name}. | [optional] |
+| **headers** | [**Array&lt;EmailHeader&gt;**](EmailHeader.md) | Custom email headers. | [optional] |
+| **postback** | **String** | Value returned in the email&#39;s delivery notifications, to tie them to this send. | [optional] |
+| **envelope_from** | **String** | The envelope (return-path) sender, with an optional name, when it should differ from From. | [optional] |
+| **attach_files** | **Array&lt;String&gt;** | Names of files already uploaded to the account, to attach. Files sent with the request itself go as parts of the operation that takes attachments, never here. | [optional] |
+| **utm** | [**EmailUtm**](EmailUtm.md) |  | [optional] |
 
 ## Example
 
@@ -23,17 +22,16 @@
 require 'ElasticEmail'
 
 instance = ElasticEmail::EmailContent.new(
+  from: null,
+  reply_to: null,
+  subject: null,
+  template_name: null,
   body: null,
-  merge: {&quot;age&quot;:&quot;34&quot;,&quot;city&quot;:&quot;New York&quot;},
-  attachments: null,
-  headers: {&quot;age&quot;:&quot;34&quot;,&quot;city&quot;:&quot;New York&quot;},
+  merge: null,
+  headers: null,
   postback: null,
-  envelope_from: John Doe &lt;email@domain.com&gt;,
-  from: John Doe &lt;email@domain.com&gt;,
-  reply_to: John Doe &lt;email@domain.com&gt;,John Doe2 &lt;email2@domain.com&gt;,
-  subject: Hello!,
-  template_name: Template01,
-  attach_files: [&quot;preuploaded.jpg&quot;],
+  envelope_from: null,
+  attach_files: null,
   utm: null
 )
 ```

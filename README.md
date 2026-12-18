@@ -7,12 +7,12 @@
 # Elastic Email Ruby SDK
 
 <!-- BEGIN GENERATED:header -->
-The official Ruby client library for the [Elastic Email](https://elasticemail.com) REST API v4.
+The official Ruby client library for the [Elastic Email](https://elasticemail.com) REST API v5.
 
 [![RubyGems](https://img.shields.io/gem/v/ElasticEmail?logo=rubygems&logoColor=white&label=RubyGems&color=E9573F)](https://rubygems.org/gems/ElasticEmail)
 [![RubyGems downloads](https://img.shields.io/gem/dt/ElasticEmail?logo=rubygems&logoColor=white&label=downloads&color=E9573F)](https://rubygems.org/gems/ElasticEmail)
 [![Ruby](https://img.shields.io/badge/Ruby-2.7%2B-CC342D?logo=ruby&logoColor=white)](https://www.ruby-lang.org/en/downloads/branches/)
-[![API](https://img.shields.io/badge/API-v4-0A7BBB)](https://elasticemail.com/developers/api-documentation/rest-api)
+[![API](https://img.shields.io/badge/API-v5-0A7BBB)](https://docs.elasticemail.com/docs/api-reference/v5)
 [![OpenAPI Generator](https://img.shields.io/badge/generated%20by-OpenAPI%20Generator-6BA539?logo=openapiinitiative&logoColor=white)](https://openapi-generator.tech)
 [![MCP](https://img.shields.io/badge/MCP-compatible-5A45FF)](#use-with-ai-agents)
 [![License: MIT](https://img.shields.io/github/license/ElasticEmail/elasticemail-ruby?color=yellow)](LICENSE)
@@ -101,7 +101,7 @@ Or add it to your `Gemfile`:
 
 <!-- BEGIN GENERATED:install -->
 ```ruby
-gem 'ElasticEmail', '~> 4.5'
+gem 'ElasticEmail', '~> 5.0'
 ```
 <!-- END GENERATED:install -->
 
@@ -118,7 +118,7 @@ and run `bundle install`. RubyGems installs the dependency ([Typhoeus](https://r
 require 'ElasticEmail'
 
 ElasticEmail.configure do |config|
-  config.api_key['X-ElasticEmail-ApiKey'] = ENV.fetch('ELASTICEMAIL_API_KEY')
+  config.api_key['X-Auth-Token'] = ENV.fetch('ELASTICEMAIL_API_KEY')
 end
 ```
 
@@ -130,27 +130,28 @@ end
 ```ruby
 emails = ElasticEmail::EmailsApi.new
 
-message = ElasticEmail::EmailTransactionalMessageData.new(
-  recipients: ElasticEmail::TransactionalRecipient.new(to: ['john.doe@example.com']),
+message = ElasticEmail::TransactionalEmail.new(
+  recipients: ElasticEmail::TransactionalEmailRecipients.new(to: ['john.doe@example.com']),
   content: ElasticEmail::EmailContent.new(
     from: 'My App <no-reply@yourdomain.com>',
     subject: 'Welcome aboard!',
     body: [
-      ElasticEmail::BodyPart.new(content_type: ElasticEmail::BodyContentType::HTML, content: '<h1>Hello!</h1><p>Thanks for signing up.</p>'),
-      ElasticEmail::BodyPart.new(content_type: ElasticEmail::BodyContentType::PLAIN_TEXT, content: 'Hello! Thanks for signing up.')
+      ElasticEmail::EmailBodyPart.new(content_type: ElasticEmail::EmailBodyType::HTML, content: '<h1>Hello!</h1><p>Thanks for signing up.</p>'),
+      ElasticEmail::EmailBodyPart.new(content_type: ElasticEmail::EmailBodyType::PLAIN_TEXT, content: 'Hello! Thanks for signing up.')
     ]
   )
 )
 
 begin
   result = emails.emails_transactional_post(message)
-  puts "Sent. TransactionID: #{result.transaction_id}, MessageID: #{result.message_id}"
+  puts "Sent. TransactionID: #{result.data.transaction_id}, MessageID: #{result.data.message_id}"
 rescue ElasticEmail::ApiError => e
+  # The body is application/problem+json; its "code" is the stable reason, e.g. "validation_failed"
   puts "Elastic Email API error #{e.code}: #{e.response_body}"
 end
 ```
 
-The `from` address must use a domain you've [verified in your Elastic Email account](https://docs.elasticemail.com/docs/verify-domain).
+Every successful call returns an envelope, and the result is in its `data` field. The `from` address must use a domain you've [verified in your Elastic Email account](https://docs.elasticemail.com/docs/verify-domain).
 
 ### Retry a send safely (Idempotency-Key)
 
@@ -162,20 +163,20 @@ idempotency_key = SecureRandom.uuid
 
 # After a timeout or connection error, call this again with the same message and the same key.
 result = emails.emails_transactional_post(message, idempotency_key: idempotency_key)
-puts "TransactionID: #{result.transaction_id}"
+puts "TransactionID: #{result.data.transaction_id}"
 ```
 
-If the same key arrives again with the same request within 24 hours, Elastic Email returns the stored response of the first one (same `TransactionID` and `MessageID`, plus an `Idempotency-Replayed: true` response header) and doesn't send or charge again. Retry with an identical body: the same key with a different body gets `422`, and a retry while the first request is still running gets `409`. A `503` means the key couldn't be checked, so wait for the `Retry-After` seconds and retry with the same key. `emails_post` and `emails_mergefile_post` take the same `idempotency_key:` option, and sends without a key work as before.
+If the same key arrives again with the same request within 24 hours, Elastic Email returns the stored response of the first one (same `TransactionId` and `MessageId`) and doesn't send or charge again. Retry with an identical body: the same key with a different body gets `422` (`idempotency_key_reused`), and a retry while the first request is still running gets `409` (`idempotency_key_in_progress`). A `503` (`idempotency_key_unconfirmed`) means the key couldn't be checked, so wait as the problem's `poll` says and retry with the same key. `emails_post`, `emails_merge_file_post` and the `with_attachments` sends take the same `idempotency_key:` option, and sends without a key work as before.
 
 ### Send from a template with merge fields
 
 ```ruby
-message = ElasticEmail::EmailTransactionalMessageData.new(
-  recipients: ElasticEmail::TransactionalRecipient.new(to: ['john.doe@example.com']),
+message = ElasticEmail::TransactionalEmail.new(
+  recipients: ElasticEmail::TransactionalEmailRecipients.new(to: ['john.doe@example.com']),
   content: ElasticEmail::EmailContent.new(
     from: 'My App <no-reply@yourdomain.com>',
     template_name: 'welcome-template',
-    merge: { 'firstname' => 'John' }
+    merge: [ElasticEmail::EmailMergeField.new(name: 'firstname', value: 'John')]
   )
 )
 
@@ -197,24 +198,22 @@ end
 Webhooks can sign every request with HMAC-SHA256 and send events as a `POST` with a JSON body. Both options are set when you create the webhook and can't be changed later. Webhooks created without them keep working as unsigned `GET` requests.
 
 ```ruby
-webhooks = ElasticEmail::WebhookApi.new
+webhooks = ElasticEmail::WebhooksApi.new
 
-payload = ElasticEmail::WebhookCreatePayload.new(
+payload = ElasticEmail::WebhookToAdd.new(
   name: 'my-webhook',
   url: 'https://your-app.example.com/webhook',
-  notification_for_sent: true,
-  notification_for_opened: true,
-  notification_for_clicked: true,
-  enable_signing: true,
-  delivery_method: ElasticEmail::WebhookDeliveryMethod::POST_JSON
+  events: ElasticEmail::WebhookEventsToAdd.new(sent: true, opened: true, clicked: true),
+  signing_enabled: true,
+  delivery_method: ElasticEmail::WebhookDelivery::POST_JSON
 )
 
-webhook = webhooks.webhook_post(payload)
+webhook = webhooks.webhooks_post(payload)
 # Returned only now: store it, e.g. as ELASTICEMAIL_WEBHOOK_SECRET.
-puts webhook.signing_secret
+puts webhook.data.signing_secret
 ```
 
-`SigningSecret` is returned only when the webhook is created and when you rotate it with `webhook_by_publicid_secret_rotate_post`, so store it right away. Each signed request carries `X-ElasticEmail-Timestamp` and `X-ElasticEmail-Signature: v1=<hex>`, where the signature is `hex(HMAC-SHA256(secret, "{timestamp}\n{METHOD}\n{path and query}\n{raw body}"))`. Verify it against the raw body before you parse the JSON, reject timestamps more than 5 minutes old, and compare in constant time. The [webhooks guide](https://github.com/ElasticEmail/elasticemail-examples/blob/main/docs/webhooks.md) and the [examples repository](https://github.com/ElasticEmail/elasticemail-examples) have ready-made handlers.
+`SigningSecret` is returned only when the webhook is created and when you rotate it with `webhooks_by_webhookid_secret_rotate_post`, so store it right away. Each signed request carries `X-ElasticEmail-Timestamp`, `X-ElasticEmail-Webhook-Id` and `X-ElasticEmail-Signature: v1=<hex>`, where the signature is `hex(HMAC-SHA256(secret, "{timestamp}\n{METHOD}\n{path and query}\n{raw body}"))`. Verify it against the raw body before you parse the JSON, reject timestamps more than 5 minutes old, and compare in constant time. The [webhooks guide](https://github.com/ElasticEmail/elasticemail-examples/blob/main/docs/webhooks.md) and the [examples repository](https://github.com/ElasticEmail/elasticemail-examples) have ready-made handlers.
 
 ## More examples
 
@@ -258,8 +257,7 @@ Each snippet has a step-by-step readme. [examples/README.md](examples/README.md)
 
 | Scheme | Header | Used for |
 | --- | --- | --- |
-| `apikey` | `X-ElasticEmail-ApiKey` | All standard API calls |
-| `ApiKeyAuthCustomBranding` | `X-Auth-Token` | Custom-branding (white-label) accounts |
+| `apikey` | `X-Auth-Token` | All API calls |
 
 ## Use with AI agents
 
@@ -275,7 +273,7 @@ Things to ask an agent once it's connected:
 ## API limits
 
 <!-- BEGIN GENERATED:api-limits -->
-- Up to **20 concurrent connections** per account. The API doesn't return `429`; a `5xx` under load means slow down and retry with backoff
+- Up to **20 concurrent connections** per account. Past the rate limit the API returns `429` with the code `rate_limited`: wait the `poll.after_seconds` it gives and retry
 - A request with no response for about **50 seconds** fails with a gateway error (`5xx`)
 - Up to **50 recipients** per `POST /emails/transactional` and **1000 contacts or suppressions** per upload (`413` above that). For more recipients, send one bulk `POST /emails`
 <!-- END GENERATED:api-limits -->
@@ -283,130 +281,143 @@ Things to ask an agent once it's connected:
 ## API reference
 
 <!-- BEGIN GENERATED:api-reference -->
-All URIs are relative to `https://api.elasticemail.com/v4`. The SDK covers **117 endpoints** across 18 API classes: `AccountApi`, `AccountsApi`, `CampaignsApi`, `ContactsApi`, `DomainsApi`, `EmailsApi`, `EventsApi`, `FilesApi`, `InboundRouteApi`, `ListsApi`, `SecurityApi`, `SegmentsApi`, `StatisticsApi`, `SubAccountsApi`, `SuppressionsApi`, `TemplatesApi`, `VerificationsApi` and `WebhookApi`, all in the `ElasticEmail` module.
+All URIs are relative to `https://api.elasticemail.com/v5`. The SDK covers **130 endpoints** across 16 API classes: `CampaignsApi`, `ContactsApi`, `DomainsApi`, `EmailsApi`, `EventsApi`, `FilesApi`, `InboundRoutesApi`, `ListsApi`, `SecurityApi`, `SegmentsApi`, `StatisticsApi`, `SubAccountsApi`, `SuppressionsApi`, `TemplatesApi`, `VerificationsApi` and `WebhooksApi`, all in the `ElasticEmail` module.
 
 <details>
 <summary><strong>Show all endpoints</strong></summary>
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
-*ElasticEmail::AccountApi* | [**account_get**](docs/AccountApi.md#account_get) | **GET** /account | Load Account
-*ElasticEmail::AccountsApi* | [**accounts_get**](docs/AccountsApi.md#accounts_get) | **GET** /accounts | Load Available Accounts
-*ElasticEmail::CampaignsApi* | [**campaigns_automation_by_name_trigger_post**](docs/CampaignsApi.md#campaigns_automation_by_name_trigger_post) | **POST** /campaigns/automation/{name}/trigger | Trigger Automation for Contact
-*ElasticEmail::CampaignsApi* | [**campaigns_by_name_delete**](docs/CampaignsApi.md#campaigns_by_name_delete) | **DELETE** /campaigns/{name} | Delete Campaign
-*ElasticEmail::CampaignsApi* | [**campaigns_by_name_get**](docs/CampaignsApi.md#campaigns_by_name_get) | **GET** /campaigns/{name} | Load Campaign
-*ElasticEmail::CampaignsApi* | [**campaigns_by_name_pause_put**](docs/CampaignsApi.md#campaigns_by_name_pause_put) | **PUT** /campaigns/{name}/pause | Pause Campaign
-*ElasticEmail::CampaignsApi* | [**campaigns_by_name_put**](docs/CampaignsApi.md#campaigns_by_name_put) | **PUT** /campaigns/{name} | Update Campaign
-*ElasticEmail::CampaignsApi* | [**campaigns_get**](docs/CampaignsApi.md#campaigns_get) | **GET** /campaigns | Load Campaigns
+*ElasticEmail::CampaignsApi* | [**campaigns_automation_by_automationname_trigger_post**](docs/CampaignsApi.md#campaigns_automation_by_automationname_trigger_post) | **POST** /campaigns/automation/{automationName}/trigger | Trigger Automation for Contact
+*ElasticEmail::CampaignsApi* | [**campaigns_by_campaignname_delete**](docs/CampaignsApi.md#campaigns_by_campaignname_delete) | **DELETE** /campaigns/{campaignName} | Delete Campaign
+*ElasticEmail::CampaignsApi* | [**campaigns_by_campaignname_get**](docs/CampaignsApi.md#campaigns_by_campaignname_get) | **GET** /campaigns/{campaignName} | Load Campaign
+*ElasticEmail::CampaignsApi* | [**campaigns_by_campaignname_pause_put**](docs/CampaignsApi.md#campaigns_by_campaignname_pause_put) | **PUT** /campaigns/{campaignName}/pause | Pause Campaign
+*ElasticEmail::CampaignsApi* | [**campaigns_by_campaignname_put**](docs/CampaignsApi.md#campaigns_by_campaignname_put) | **PUT** /campaigns/{campaignName} | Update Campaign
+*ElasticEmail::CampaignsApi* | [**campaigns_get**](docs/CampaignsApi.md#campaigns_get) | **GET** /campaigns | List Campaigns
 *ElasticEmail::CampaignsApi* | [**campaigns_post**](docs/CampaignsApi.md#campaigns_post) | **POST** /campaigns | Add Campaign
 *ElasticEmail::ContactsApi* | [**contacts_by_email_delete**](docs/ContactsApi.md#contacts_by_email_delete) | **DELETE** /contacts/{email} | Delete Contact
-*ElasticEmail::ContactsApi* | [**contacts_by_email_get**](docs/ContactsApi.md#contacts_by_email_get) | **GET** /contacts/{email} | Load Contact
-*ElasticEmail::ContactsApi* | [**contacts_by_email_put**](docs/ContactsApi.md#contacts_by_email_put) | **PUT** /contacts/{email} | Update Contact
-*ElasticEmail::ContactsApi* | [**contacts_delete_post**](docs/ContactsApi.md#contacts_delete_post) | **POST** /contacts/delete | Delete Contacts Bulk
-*ElasticEmail::ContactsApi* | [**contacts_export_by_id_status_get**](docs/ContactsApi.md#contacts_export_by_id_status_get) | **GET** /contacts/export/{id}/status | Check Export Status
+*ElasticEmail::ContactsApi* | [**contacts_by_email_get**](docs/ContactsApi.md#contacts_by_email_get) | **GET** /contacts/{email} | Get Contact
+*ElasticEmail::ContactsApi* | [**contacts_by_email_history_get**](docs/ContactsApi.md#contacts_by_email_history_get) | **GET** /contacts/{email}/history | Load Contact History
+*ElasticEmail::ContactsApi* | [**contacts_by_email_patch**](docs/ContactsApi.md#contacts_by_email_patch) | **PATCH** /contacts/{email} | Update Contact
+*ElasticEmail::ContactsApi* | [**contacts_delete_by_rule_post**](docs/ContactsApi.md#contacts_delete_by_rule_post) | **POST** /contacts/delete/by-rule | Delete Contacts by Rule
+*ElasticEmail::ContactsApi* | [**contacts_delete_post**](docs/ContactsApi.md#contacts_delete_post) | **POST** /contacts/delete | Delete Contacts
+*ElasticEmail::ContactsApi* | [**contacts_export_all_post**](docs/ContactsApi.md#contacts_export_all_post) | **POST** /contacts/export/all | Export All Contacts
+*ElasticEmail::ContactsApi* | [**contacts_export_by_id_status_get**](docs/ContactsApi.md#contacts_export_by_id_status_get) | **GET** /contacts/export/{id}/status | Get Contact Export Status
+*ElasticEmail::ContactsApi* | [**contacts_export_by_rule_post**](docs/ContactsApi.md#contacts_export_by_rule_post) | **POST** /contacts/export/by-rule | Export Contacts by Rule
 *ElasticEmail::ContactsApi* | [**contacts_export_post**](docs/ContactsApi.md#contacts_export_post) | **POST** /contacts/export | Export Contacts
-*ElasticEmail::ContactsApi* | [**contacts_get**](docs/ContactsApi.md#contacts_get) | **GET** /contacts | Load Contacts
-*ElasticEmail::ContactsApi* | [**contacts_import_post**](docs/ContactsApi.md#contacts_import_post) | **POST** /contacts/import | Upload Contacts
-*ElasticEmail::ContactsApi* | [**contacts_post**](docs/ContactsApi.md#contacts_post) | **POST** /contacts | Add Contact
+*ElasticEmail::ContactsApi* | [**contacts_get**](docs/ContactsApi.md#contacts_get) | **GET** /contacts | List Contacts
+*ElasticEmail::ContactsApi* | [**contacts_import_from_url_post**](docs/ContactsApi.md#contacts_import_from_url_post) | **POST** /contacts/import/from-url | Import Contacts from URL
+*ElasticEmail::ContactsApi* | [**contacts_import_post**](docs/ContactsApi.md#contacts_import_post) | **POST** /contacts/import | Import Contacts
+*ElasticEmail::ContactsApi* | [**contacts_post**](docs/ContactsApi.md#contacts_post) | **POST** /contacts | Add Contacts
 *ElasticEmail::DomainsApi* | [**domains_by_domain_delete**](docs/DomainsApi.md#domains_by_domain_delete) | **DELETE** /domains/{domain} | Delete Domain
+*ElasticEmail::DomainsApi* | [**domains_by_domain_dkim_post**](docs/DomainsApi.md#domains_by_domain_dkim_post) | **POST** /domains/{domain}/dkim | Generate DKIM Keys
 *ElasticEmail::DomainsApi* | [**domains_by_domain_get**](docs/DomainsApi.md#domains_by_domain_get) | **GET** /domains/{domain} | Load Domain
 *ElasticEmail::DomainsApi* | [**domains_by_domain_put**](docs/DomainsApi.md#domains_by_domain_put) | **PUT** /domains/{domain} | Update Domain
-*ElasticEmail::DomainsApi* | [**domains_by_domain_restricted_get**](docs/DomainsApi.md#domains_by_domain_restricted_get) | **GET** /domains/{domain}/restricted | Check for domain restriction
+*ElasticEmail::DomainsApi* | [**domains_by_domain_restricted_get**](docs/DomainsApi.md#domains_by_domain_restricted_get) | **GET** /domains/{domain}/restricted | Check Domain Restriction
 *ElasticEmail::DomainsApi* | [**domains_by_domain_verification_put**](docs/DomainsApi.md#domains_by_domain_verification_put) | **PUT** /domains/{domain}/verification | Verify Domain
-*ElasticEmail::DomainsApi* | [**domains_by_email_default_patch**](docs/DomainsApi.md#domains_by_email_default_patch) | **PATCH** /domains/{email}/default | Set Default
-*ElasticEmail::DomainsApi* | [**domains_get**](docs/DomainsApi.md#domains_get) | **GET** /domains | Load Domains
+*ElasticEmail::DomainsApi* | [**domains_by_email_default_patch**](docs/DomainsApi.md#domains_by_email_default_patch) | **PATCH** /domains/{email}/default | Set Default Sender
+*ElasticEmail::DomainsApi* | [**domains_get**](docs/DomainsApi.md#domains_get) | **GET** /domains | List Domains
 *ElasticEmail::DomainsApi* | [**domains_post**](docs/DomainsApi.md#domains_post) | **POST** /domains | Add Domain
-*ElasticEmail::EmailsApi* | [**emails_by_msgid_view_get**](docs/EmailsApi.md#emails_by_msgid_view_get) | **GET** /emails/{msgid}/view | View Email
-*ElasticEmail::EmailsApi* | [**emails_by_transactionid_status_get**](docs/EmailsApi.md#emails_by_transactionid_status_get) | **GET** /emails/{transactionid}/status | Get Status
-*ElasticEmail::EmailsApi* | [**emails_mergefile_post**](docs/EmailsApi.md#emails_mergefile_post) | **POST** /emails/mergefile | Send Bulk Emails CSV
-*ElasticEmail::EmailsApi* | [**emails_post**](docs/EmailsApi.md#emails_post) | **POST** /emails | Send Bulk Emails
+*ElasticEmail::EmailsApi* | [**emails_by_messageid_view_get**](docs/EmailsApi.md#emails_by_messageid_view_get) | **GET** /emails/{messageId}/view | View Email
+*ElasticEmail::EmailsApi* | [**emails_by_transactionid_status_get**](docs/EmailsApi.md#emails_by_transactionid_status_get) | **GET** /emails/{transactionId}/status | Get Send Status
+*ElasticEmail::EmailsApi* | [**emails_merge_file_post**](docs/EmailsApi.md#emails_merge_file_post) | **POST** /emails/merge-file | Send Email To A CSV File
+*ElasticEmail::EmailsApi* | [**emails_post**](docs/EmailsApi.md#emails_post) | **POST** /emails | Send Bulk Email
 *ElasticEmail::EmailsApi* | [**emails_transactional_post**](docs/EmailsApi.md#emails_transactional_post) | **POST** /emails/transactional | Send Transactional Email
-*ElasticEmail::EventsApi* | [**events_by_transactionid_get**](docs/EventsApi.md#events_by_transactionid_get) | **GET** /events/{transactionid} | Load Email Events
+*ElasticEmail::EmailsApi* | [**emails_transactional_with_attachments_post**](docs/EmailsApi.md#emails_transactional_with_attachments_post) | **POST** /emails/transactional/with-attachments | Send Transactional Email With Attachments
+*ElasticEmail::EmailsApi* | [**emails_with_attachments_post**](docs/EmailsApi.md#emails_with_attachments_post) | **POST** /emails/with-attachments | Send Bulk Email With Attachments
+*ElasticEmail::EventsApi* | [**events_by_transactionid_get**](docs/EventsApi.md#events_by_transactionid_get) | **GET** /events/{transactionId} | List Transaction Events
 *ElasticEmail::EventsApi* | [**events_channels_by_name_export_post**](docs/EventsApi.md#events_channels_by_name_export_post) | **POST** /events/channels/{name}/export | Export Channel Events
-*ElasticEmail::EventsApi* | [**events_channels_by_name_get**](docs/EventsApi.md#events_channels_by_name_get) | **GET** /events/channels/{name} | Load Channel Events
-*ElasticEmail::EventsApi* | [**events_channels_export_by_id_status_get**](docs/EventsApi.md#events_channels_export_by_id_status_get) | **GET** /events/channels/export/{id}/status | Check Channel Export Status
-*ElasticEmail::EventsApi* | [**events_export_by_id_status_get**](docs/EventsApi.md#events_export_by_id_status_get) | **GET** /events/export/{id}/status | Check Export Status
+*ElasticEmail::EventsApi* | [**events_channels_by_name_get**](docs/EventsApi.md#events_channels_by_name_get) | **GET** /events/channels/{name} | List Channel Events
+*ElasticEmail::EventsApi* | [**events_channels_export_by_id_status_get**](docs/EventsApi.md#events_channels_export_by_id_status_get) | **GET** /events/channels/export/{id}/status | Get Channel Event Export Status
+*ElasticEmail::EventsApi* | [**events_export_by_id_status_get**](docs/EventsApi.md#events_export_by_id_status_get) | **GET** /events/export/{id}/status | Get Event Export Status
 *ElasticEmail::EventsApi* | [**events_export_post**](docs/EventsApi.md#events_export_post) | **POST** /events/export | Export Events
-*ElasticEmail::EventsApi* | [**events_get**](docs/EventsApi.md#events_get) | **GET** /events | Load Events
+*ElasticEmail::EventsApi* | [**events_get**](docs/EventsApi.md#events_get) | **GET** /events | List Events
+*ElasticEmail::EventsApi* | [**events_messages_by_msgid_get**](docs/EventsApi.md#events_messages_by_msgid_get) | **GET** /events/messages/{msgid} | Load Message Event History
 *ElasticEmail::FilesApi* | [**files_by_name_delete**](docs/FilesApi.md#files_by_name_delete) | **DELETE** /files/{name} | Delete File
 *ElasticEmail::FilesApi* | [**files_by_name_get**](docs/FilesApi.md#files_by_name_get) | **GET** /files/{name} | Download File
 *ElasticEmail::FilesApi* | [**files_by_name_info_get**](docs/FilesApi.md#files_by_name_info_get) | **GET** /files/{name}/info | Load File Details
 *ElasticEmail::FilesApi* | [**files_get**](docs/FilesApi.md#files_get) | **GET** /files | List Files
 *ElasticEmail::FilesApi* | [**files_post**](docs/FilesApi.md#files_post) | **POST** /files | Upload File
-*ElasticEmail::InboundRouteApi* | [**inboundroute_by_id_delete**](docs/InboundRouteApi.md#inboundroute_by_id_delete) | **DELETE** /inboundroute/{id} | Delete Route
-*ElasticEmail::InboundRouteApi* | [**inboundroute_by_id_get**](docs/InboundRouteApi.md#inboundroute_by_id_get) | **GET** /inboundroute/{id} | Get Route
-*ElasticEmail::InboundRouteApi* | [**inboundroute_by_id_put**](docs/InboundRouteApi.md#inboundroute_by_id_put) | **PUT** /inboundroute/{id} | Update Route
-*ElasticEmail::InboundRouteApi* | [**inboundroute_get**](docs/InboundRouteApi.md#inboundroute_get) | **GET** /inboundroute | Get Routes
-*ElasticEmail::InboundRouteApi* | [**inboundroute_order_put**](docs/InboundRouteApi.md#inboundroute_order_put) | **PUT** /inboundroute/order | Update Sorting
-*ElasticEmail::InboundRouteApi* | [**inboundroute_post**](docs/InboundRouteApi.md#inboundroute_post) | **POST** /inboundroute | Create Route
-*ElasticEmail::ListsApi* | [**lists_by_listname_contacts_get**](docs/ListsApi.md#lists_by_listname_contacts_get) | **GET** /lists/{listname}/contacts | Load Contacts in List
-*ElasticEmail::ListsApi* | [**lists_by_name_contacts_post**](docs/ListsApi.md#lists_by_name_contacts_post) | **POST** /lists/{name}/contacts | Add Contacts to List
-*ElasticEmail::ListsApi* | [**lists_by_name_contacts_remove_post**](docs/ListsApi.md#lists_by_name_contacts_remove_post) | **POST** /lists/{name}/contacts/remove | Remove Contacts from List
-*ElasticEmail::ListsApi* | [**lists_by_name_delete**](docs/ListsApi.md#lists_by_name_delete) | **DELETE** /lists/{name} | Delete List
-*ElasticEmail::ListsApi* | [**lists_by_name_get**](docs/ListsApi.md#lists_by_name_get) | **GET** /lists/{name} | Load List
-*ElasticEmail::ListsApi* | [**lists_by_name_put**](docs/ListsApi.md#lists_by_name_put) | **PUT** /lists/{name} | Update List
-*ElasticEmail::ListsApi* | [**lists_get**](docs/ListsApi.md#lists_get) | **GET** /lists | Load Lists
+*ElasticEmail::InboundRoutesApi* | [**inboundroutes_by_routeid_delete**](docs/InboundRoutesApi.md#inboundroutes_by_routeid_delete) | **DELETE** /inbound-routes/{routeId} | Delete Inbound Route
+*ElasticEmail::InboundRoutesApi* | [**inboundroutes_by_routeid_get**](docs/InboundRoutesApi.md#inboundroutes_by_routeid_get) | **GET** /inbound-routes/{routeId} | Load Inbound Route
+*ElasticEmail::InboundRoutesApi* | [**inboundroutes_by_routeid_patch**](docs/InboundRoutesApi.md#inboundroutes_by_routeid_patch) | **PATCH** /inbound-routes/{routeId} | Update Inbound Route
+*ElasticEmail::InboundRoutesApi* | [**inboundroutes_get**](docs/InboundRoutesApi.md#inboundroutes_get) | **GET** /inbound-routes | List Inbound Routes
+*ElasticEmail::InboundRoutesApi* | [**inboundroutes_order_put**](docs/InboundRoutesApi.md#inboundroutes_order_put) | **PUT** /inbound-routes/order | Change Inbound Route Order
+*ElasticEmail::InboundRoutesApi* | [**inboundroutes_post**](docs/InboundRoutesApi.md#inboundroutes_post) | **POST** /inbound-routes | Add Inbound Route
+*ElasticEmail::ListsApi* | [**lists_by_listname_contacts_all_post**](docs/ListsApi.md#lists_by_listname_contacts_all_post) | **POST** /lists/{listName}/contacts/all | Add All Contacts to List
+*ElasticEmail::ListsApi* | [**lists_by_listname_contacts_by_rule_post**](docs/ListsApi.md#lists_by_listname_contacts_by_rule_post) | **POST** /lists/{listName}/contacts/by-rule | Add Contacts to List by Rule
+*ElasticEmail::ListsApi* | [**lists_by_listname_contacts_get**](docs/ListsApi.md#lists_by_listname_contacts_get) | **GET** /lists/{listName}/contacts | List Contacts in List
+*ElasticEmail::ListsApi* | [**lists_by_listname_contacts_post**](docs/ListsApi.md#lists_by_listname_contacts_post) | **POST** /lists/{listName}/contacts | Add Contacts to List
+*ElasticEmail::ListsApi* | [**lists_by_listname_contacts_remove_all_post**](docs/ListsApi.md#lists_by_listname_contacts_remove_all_post) | **POST** /lists/{listName}/contacts/remove/all | Remove All Contacts from List
+*ElasticEmail::ListsApi* | [**lists_by_listname_contacts_remove_by_rule_post**](docs/ListsApi.md#lists_by_listname_contacts_remove_by_rule_post) | **POST** /lists/{listName}/contacts/remove/by-rule | Remove Contacts from List by Rule
+*ElasticEmail::ListsApi* | [**lists_by_listname_contacts_remove_post**](docs/ListsApi.md#lists_by_listname_contacts_remove_post) | **POST** /lists/{listName}/contacts/remove | Remove Contacts from List
+*ElasticEmail::ListsApi* | [**lists_by_listname_delete**](docs/ListsApi.md#lists_by_listname_delete) | **DELETE** /lists/{listName} | Delete List
+*ElasticEmail::ListsApi* | [**lists_by_listname_get**](docs/ListsApi.md#lists_by_listname_get) | **GET** /lists/{listName} | Get List
+*ElasticEmail::ListsApi* | [**lists_by_listname_patch**](docs/ListsApi.md#lists_by_listname_patch) | **PATCH** /lists/{listName} | Update List
+*ElasticEmail::ListsApi* | [**lists_get**](docs/ListsApi.md#lists_get) | **GET** /lists | List Lists
 *ElasticEmail::ListsApi* | [**lists_post**](docs/ListsApi.md#lists_post) | **POST** /lists | Add List
-*ElasticEmail::SecurityApi* | [**security_apikeys_by_name_delete**](docs/SecurityApi.md#security_apikeys_by_name_delete) | **DELETE** /security/apikeys/{name} | Delete ApiKey
-*ElasticEmail::SecurityApi* | [**security_apikeys_by_name_get**](docs/SecurityApi.md#security_apikeys_by_name_get) | **GET** /security/apikeys/{name} | Load ApiKey
-*ElasticEmail::SecurityApi* | [**security_apikeys_by_name_put**](docs/SecurityApi.md#security_apikeys_by_name_put) | **PUT** /security/apikeys/{name} | Update ApiKey
-*ElasticEmail::SecurityApi* | [**security_apikeys_get**](docs/SecurityApi.md#security_apikeys_get) | **GET** /security/apikeys | List ApiKeys
-*ElasticEmail::SecurityApi* | [**security_apikeys_post**](docs/SecurityApi.md#security_apikeys_post) | **POST** /security/apikeys | Add ApiKey
+*ElasticEmail::SecurityApi* | [**security_apikeys_by_name_delete**](docs/SecurityApi.md#security_apikeys_by_name_delete) | **DELETE** /security/apikeys/{name} | Delete API Key
+*ElasticEmail::SecurityApi* | [**security_apikeys_by_name_get**](docs/SecurityApi.md#security_apikeys_by_name_get) | **GET** /security/apikeys/{name} | Load API Key
+*ElasticEmail::SecurityApi* | [**security_apikeys_by_name_patch**](docs/SecurityApi.md#security_apikeys_by_name_patch) | **PATCH** /security/apikeys/{name} | Update API Key
+*ElasticEmail::SecurityApi* | [**security_apikeys_get**](docs/SecurityApi.md#security_apikeys_get) | **GET** /security/apikeys | List API Keys
+*ElasticEmail::SecurityApi* | [**security_apikeys_post**](docs/SecurityApi.md#security_apikeys_post) | **POST** /security/apikeys | Add API Key
 *ElasticEmail::SecurityApi* | [**security_smtp_by_name_delete**](docs/SecurityApi.md#security_smtp_by_name_delete) | **DELETE** /security/smtp/{name} | Delete SMTP Credential
 *ElasticEmail::SecurityApi* | [**security_smtp_by_name_get**](docs/SecurityApi.md#security_smtp_by_name_get) | **GET** /security/smtp/{name} | Load SMTP Credential
-*ElasticEmail::SecurityApi* | [**security_smtp_by_name_put**](docs/SecurityApi.md#security_smtp_by_name_put) | **PUT** /security/smtp/{name} | Update SMTP Credential
+*ElasticEmail::SecurityApi* | [**security_smtp_by_name_patch**](docs/SecurityApi.md#security_smtp_by_name_patch) | **PATCH** /security/smtp/{name} | Update SMTP Credential
 *ElasticEmail::SecurityApi* | [**security_smtp_get**](docs/SecurityApi.md#security_smtp_get) | **GET** /security/smtp | List SMTP Credentials
 *ElasticEmail::SecurityApi* | [**security_smtp_post**](docs/SecurityApi.md#security_smtp_post) | **POST** /security/smtp | Add SMTP Credential
-*ElasticEmail::SegmentsApi* | [**segments_by_name_delete**](docs/SegmentsApi.md#segments_by_name_delete) | **DELETE** /segments/{name} | Delete Segment
-*ElasticEmail::SegmentsApi* | [**segments_by_name_get**](docs/SegmentsApi.md#segments_by_name_get) | **GET** /segments/{name} | Load Segment
-*ElasticEmail::SegmentsApi* | [**segments_by_name_put**](docs/SegmentsApi.md#segments_by_name_put) | **PUT** /segments/{name} | Update Segment
-*ElasticEmail::SegmentsApi* | [**segments_get**](docs/SegmentsApi.md#segments_get) | **GET** /segments | Load Segments
+*ElasticEmail::SegmentsApi* | [**segments_by_segmentname_delete**](docs/SegmentsApi.md#segments_by_segmentname_delete) | **DELETE** /segments/{segmentName} | Delete Segment
+*ElasticEmail::SegmentsApi* | [**segments_by_segmentname_get**](docs/SegmentsApi.md#segments_by_segmentname_get) | **GET** /segments/{segmentName} | Get Segment
+*ElasticEmail::SegmentsApi* | [**segments_by_segmentname_patch**](docs/SegmentsApi.md#segments_by_segmentname_patch) | **PATCH** /segments/{segmentName} | Update Segment
+*ElasticEmail::SegmentsApi* | [**segments_get**](docs/SegmentsApi.md#segments_get) | **GET** /segments | List Segments
 *ElasticEmail::SegmentsApi* | [**segments_post**](docs/SegmentsApi.md#segments_post) | **POST** /segments | Add Segment
-*ElasticEmail::StatisticsApi* | [**statistics_campaigns_by_name_get**](docs/StatisticsApi.md#statistics_campaigns_by_name_get) | **GET** /statistics/campaigns/{name} | Load Campaign Stats
-*ElasticEmail::StatisticsApi* | [**statistics_campaigns_get**](docs/StatisticsApi.md#statistics_campaigns_get) | **GET** /statistics/campaigns | Load Campaigns Stats
-*ElasticEmail::StatisticsApi* | [**statistics_channels_by_name_get**](docs/StatisticsApi.md#statistics_channels_by_name_get) | **GET** /statistics/channels/{name} | Load Channel Stats
-*ElasticEmail::StatisticsApi* | [**statistics_channels_get**](docs/StatisticsApi.md#statistics_channels_get) | **GET** /statistics/channels | Load Channels Stats
-*ElasticEmail::StatisticsApi* | [**statistics_get**](docs/StatisticsApi.md#statistics_get) | **GET** /statistics | Load Statistics
-*ElasticEmail::SubAccountsApi* | [**subaccounts_by_email_apikey_get**](docs/SubAccountsApi.md#subaccounts_by_email_apikey_get) | **GET** /subaccounts/{email}/apikey | Get SubAccount ApiKey
-*ElasticEmail::SubAccountsApi* | [**subaccounts_by_email_credits_patch**](docs/SubAccountsApi.md#subaccounts_by_email_credits_patch) | **PATCH** /subaccounts/{email}/credits | Add, Subtract Email Credits
-*ElasticEmail::SubAccountsApi* | [**subaccounts_by_email_delete**](docs/SubAccountsApi.md#subaccounts_by_email_delete) | **DELETE** /subaccounts/{email} | Delete SubAccount
-*ElasticEmail::SubAccountsApi* | [**subaccounts_by_email_get**](docs/SubAccountsApi.md#subaccounts_by_email_get) | **GET** /subaccounts/{email} | Load SubAccount
-*ElasticEmail::SubAccountsApi* | [**subaccounts_by_email_settings_email_put**](docs/SubAccountsApi.md#subaccounts_by_email_settings_email_put) | **PUT** /subaccounts/{email}/settings/email | Update SubAccount Email Settings
-*ElasticEmail::SubAccountsApi* | [**subaccounts_get**](docs/SubAccountsApi.md#subaccounts_get) | **GET** /subaccounts | Load SubAccounts
-*ElasticEmail::SubAccountsApi* | [**subaccounts_post**](docs/SubAccountsApi.md#subaccounts_post) | **POST** /subaccounts | Add SubAccount
-*ElasticEmail::SuppressionsApi* | [**suppressions_bounces_get**](docs/SuppressionsApi.md#suppressions_bounces_get) | **GET** /suppressions/bounces | Get Bounce List
-*ElasticEmail::SuppressionsApi* | [**suppressions_bounces_import_post**](docs/SuppressionsApi.md#suppressions_bounces_import_post) | **POST** /suppressions/bounces/import | Add Bounces Async
-*ElasticEmail::SuppressionsApi* | [**suppressions_bounces_post**](docs/SuppressionsApi.md#suppressions_bounces_post) | **POST** /suppressions/bounces | Add Bounces
+*ElasticEmail::StatisticsApi* | [**statistics_campaigns_by_name_get**](docs/StatisticsApi.md#statistics_campaigns_by_name_get) | **GET** /statistics/campaigns/{name} | Load Campaign Statistics
+*ElasticEmail::StatisticsApi* | [**statistics_campaigns_get**](docs/StatisticsApi.md#statistics_campaigns_get) | **GET** /statistics/campaigns | List Campaign Statistics
+*ElasticEmail::StatisticsApi* | [**statistics_channels_by_name_get**](docs/StatisticsApi.md#statistics_channels_by_name_get) | **GET** /statistics/channels/{name} | Load Channel Statistics
+*ElasticEmail::StatisticsApi* | [**statistics_channels_get**](docs/StatisticsApi.md#statistics_channels_get) | **GET** /statistics/channels | List Channel Statistics
+*ElasticEmail::StatisticsApi* | [**statistics_get**](docs/StatisticsApi.md#statistics_get) | **GET** /statistics | Load Account Statistics
+*ElasticEmail::SubAccountsApi* | [**subaccounts_by_email_credits_patch**](docs/SubAccountsApi.md#subaccounts_by_email_credits_patch) | **PATCH** /subaccounts/{email}/credits | Change Subaccount Credits
+*ElasticEmail::SubAccountsApi* | [**subaccounts_by_email_delete**](docs/SubAccountsApi.md#subaccounts_by_email_delete) | **DELETE** /subaccounts/{email} | Request Subaccount Deletion
+*ElasticEmail::SubAccountsApi* | [**subaccounts_by_email_get**](docs/SubAccountsApi.md#subaccounts_by_email_get) | **GET** /subaccounts/{email} | Load Subaccount
+*ElasticEmail::SubAccountsApi* | [**subaccounts_by_email_settings_email_patch**](docs/SubAccountsApi.md#subaccounts_by_email_settings_email_patch) | **PATCH** /subaccounts/{email}/settings/email | Update Subaccount Email Settings
+*ElasticEmail::SubAccountsApi* | [**subaccounts_get**](docs/SubAccountsApi.md#subaccounts_get) | **GET** /subaccounts | List Subaccounts
+*ElasticEmail::SubAccountsApi* | [**subaccounts_post**](docs/SubAccountsApi.md#subaccounts_post) | **POST** /subaccounts | Add Subaccount
+*ElasticEmail::SuppressionsApi* | [**suppressions_bounces_get**](docs/SuppressionsApi.md#suppressions_bounces_get) | **GET** /suppressions/bounces | List Bounced Suppressions
+*ElasticEmail::SuppressionsApi* | [**suppressions_bounces_import_post**](docs/SuppressionsApi.md#suppressions_bounces_import_post) | **POST** /suppressions/bounces/import | Import Bounced Suppressions
+*ElasticEmail::SuppressionsApi* | [**suppressions_bounces_post**](docs/SuppressionsApi.md#suppressions_bounces_post) | **POST** /suppressions/bounces | Add Bounced Suppressions
 *ElasticEmail::SuppressionsApi* | [**suppressions_by_email_delete**](docs/SuppressionsApi.md#suppressions_by_email_delete) | **DELETE** /suppressions/{email} | Delete Suppression
 *ElasticEmail::SuppressionsApi* | [**suppressions_by_email_get**](docs/SuppressionsApi.md#suppressions_by_email_get) | **GET** /suppressions/{email} | Get Suppression
-*ElasticEmail::SuppressionsApi* | [**suppressions_complaints_get**](docs/SuppressionsApi.md#suppressions_complaints_get) | **GET** /suppressions/complaints | Get Complaints List
-*ElasticEmail::SuppressionsApi* | [**suppressions_complaints_import_post**](docs/SuppressionsApi.md#suppressions_complaints_import_post) | **POST** /suppressions/complaints/import | Add Complaints Async
-*ElasticEmail::SuppressionsApi* | [**suppressions_complaints_post**](docs/SuppressionsApi.md#suppressions_complaints_post) | **POST** /suppressions/complaints | Add Complaints
-*ElasticEmail::SuppressionsApi* | [**suppressions_get**](docs/SuppressionsApi.md#suppressions_get) | **GET** /suppressions | Get Suppressions
-*ElasticEmail::SuppressionsApi* | [**suppressions_unsubscribes_get**](docs/SuppressionsApi.md#suppressions_unsubscribes_get) | **GET** /suppressions/unsubscribes | Get Unsubscribes List
-*ElasticEmail::SuppressionsApi* | [**suppressions_unsubscribes_import_post**](docs/SuppressionsApi.md#suppressions_unsubscribes_import_post) | **POST** /suppressions/unsubscribes/import | Add Unsubscribes Async
-*ElasticEmail::SuppressionsApi* | [**suppressions_unsubscribes_post**](docs/SuppressionsApi.md#suppressions_unsubscribes_post) | **POST** /suppressions/unsubscribes | Add Unsubscribes
-*ElasticEmail::TemplatesApi* | [**templates_by_name_delete**](docs/TemplatesApi.md#templates_by_name_delete) | **DELETE** /templates/{name} | Delete Template
-*ElasticEmail::TemplatesApi* | [**templates_by_name_get**](docs/TemplatesApi.md#templates_by_name_get) | **GET** /templates/{name} | Load Template
-*ElasticEmail::TemplatesApi* | [**templates_by_name_put**](docs/TemplatesApi.md#templates_by_name_put) | **PUT** /templates/{name} | Update Template
-*ElasticEmail::TemplatesApi* | [**templates_get**](docs/TemplatesApi.md#templates_get) | **GET** /templates | Load Templates
+*ElasticEmail::SuppressionsApi* | [**suppressions_complaints_get**](docs/SuppressionsApi.md#suppressions_complaints_get) | **GET** /suppressions/complaints | List Complaint Suppressions
+*ElasticEmail::SuppressionsApi* | [**suppressions_complaints_import_post**](docs/SuppressionsApi.md#suppressions_complaints_import_post) | **POST** /suppressions/complaints/import | Import Complaint Suppressions
+*ElasticEmail::SuppressionsApi* | [**suppressions_complaints_post**](docs/SuppressionsApi.md#suppressions_complaints_post) | **POST** /suppressions/complaints | Add Complaint Suppressions
+*ElasticEmail::SuppressionsApi* | [**suppressions_get**](docs/SuppressionsApi.md#suppressions_get) | **GET** /suppressions | List Suppressions
+*ElasticEmail::SuppressionsApi* | [**suppressions_post**](docs/SuppressionsApi.md#suppressions_post) | **POST** /suppressions | Add Suppressions
+*ElasticEmail::SuppressionsApi* | [**suppressions_unsubscribes_get**](docs/SuppressionsApi.md#suppressions_unsubscribes_get) | **GET** /suppressions/unsubscribes | List Unsubscribed Suppressions
+*ElasticEmail::SuppressionsApi* | [**suppressions_unsubscribes_import_post**](docs/SuppressionsApi.md#suppressions_unsubscribes_import_post) | **POST** /suppressions/unsubscribes/import | Import Unsubscribed Suppressions
+*ElasticEmail::SuppressionsApi* | [**suppressions_unsubscribes_post**](docs/SuppressionsApi.md#suppressions_unsubscribes_post) | **POST** /suppressions/unsubscribes | Add Unsubscribed Suppressions
+*ElasticEmail::TemplatesApi* | [**templates_by_templatename_delete**](docs/TemplatesApi.md#templates_by_templatename_delete) | **DELETE** /templates/{templateName} | Delete Template
+*ElasticEmail::TemplatesApi* | [**templates_by_templatename_get**](docs/TemplatesApi.md#templates_by_templatename_get) | **GET** /templates/{templateName} | Get Template
+*ElasticEmail::TemplatesApi* | [**templates_by_templatename_put**](docs/TemplatesApi.md#templates_by_templatename_put) | **PUT** /templates/{templateName} | Update Template
+*ElasticEmail::TemplatesApi* | [**templates_categories_list_get**](docs/TemplatesApi.md#templates_categories_list_get) | **GET** /templates/categories/list | List Templates by Category
+*ElasticEmail::TemplatesApi* | [**templates_get**](docs/TemplatesApi.md#templates_get) | **GET** /templates | List Templates
 *ElasticEmail::TemplatesApi* | [**templates_post**](docs/TemplatesApi.md#templates_post) | **POST** /templates | Add Template
-*ElasticEmail::VerificationsApi* | [**verifications_by_email_delete**](docs/VerificationsApi.md#verifications_by_email_delete) | **DELETE** /verifications/{email} | Delete Email Verification Result
-*ElasticEmail::VerificationsApi* | [**verifications_by_email_get**](docs/VerificationsApi.md#verifications_by_email_get) | **GET** /verifications/{email} | Get Email Verification Result
+*ElasticEmail::VerificationsApi* | [**verifications_by_email_delete**](docs/VerificationsApi.md#verifications_by_email_delete) | **DELETE** /verifications/{email} | Delete Email Verification
+*ElasticEmail::VerificationsApi* | [**verifications_by_email_get**](docs/VerificationsApi.md#verifications_by_email_get) | **GET** /verifications/{email} | Get Email Verification
 *ElasticEmail::VerificationsApi* | [**verifications_by_email_post**](docs/VerificationsApi.md#verifications_by_email_post) | **POST** /verifications/{email} | Verify Email
-*ElasticEmail::VerificationsApi* | [**verifications_files_by_id_delete**](docs/VerificationsApi.md#verifications_files_by_id_delete) | **DELETE** /verifications/files/{id} | Delete File Verification Result
-*ElasticEmail::VerificationsApi* | [**verifications_files_by_id_result_download_get**](docs/VerificationsApi.md#verifications_files_by_id_result_download_get) | **GET** /verifications/files/{id}/result/download | Download File Verification Result
-*ElasticEmail::VerificationsApi* | [**verifications_files_by_id_result_get**](docs/VerificationsApi.md#verifications_files_by_id_result_get) | **GET** /verifications/files/{id}/result | Get Detailed File Verification Result
-*ElasticEmail::VerificationsApi* | [**verifications_files_by_id_verification_post**](docs/VerificationsApi.md#verifications_files_by_id_verification_post) | **POST** /verifications/files/{id}/verification | Start verification
-*ElasticEmail::VerificationsApi* | [**verifications_files_post**](docs/VerificationsApi.md#verifications_files_post) | **POST** /verifications/files | Upload File with Emails
-*ElasticEmail::VerificationsApi* | [**verifications_files_result_get**](docs/VerificationsApi.md#verifications_files_result_get) | **GET** /verifications/files/result | Get Files Verification Results
-*ElasticEmail::VerificationsApi* | [**verifications_get**](docs/VerificationsApi.md#verifications_get) | **GET** /verifications | Get Emails Verification Results
-*ElasticEmail::WebhookApi* | [**webhook_by_publicid_delete**](docs/WebhookApi.md#webhook_by_publicid_delete) | **DELETE** /webhook/{publicid} | Delete Webhook
-*ElasticEmail::WebhookApi* | [**webhook_by_publicid_get**](docs/WebhookApi.md#webhook_by_publicid_get) | **GET** /webhook/{publicid} | Load Webhook
-*ElasticEmail::WebhookApi* | [**webhook_by_publicid_put**](docs/WebhookApi.md#webhook_by_publicid_put) | **PUT** /webhook/{publicid} | Update Webhook
-*ElasticEmail::WebhookApi* | [**webhook_by_publicid_secret_rotate_post**](docs/WebhookApi.md#webhook_by_publicid_secret_rotate_post) | **POST** /webhook/{publicid}/secret/rotate | Rotate Webhook Secret
-*ElasticEmail::WebhookApi* | [**webhook_get**](docs/WebhookApi.md#webhook_get) | **GET** /webhook | Load Webhooks
-*ElasticEmail::WebhookApi* | [**webhook_post**](docs/WebhookApi.md#webhook_post) | **POST** /webhook | Add Webhook
+*ElasticEmail::VerificationsApi* | [**verifications_files_by_id_delete**](docs/VerificationsApi.md#verifications_files_by_id_delete) | **DELETE** /verifications/files/{id} | Delete Verification File
+*ElasticEmail::VerificationsApi* | [**verifications_files_by_id_download_get**](docs/VerificationsApi.md#verifications_files_by_id_download_get) | **GET** /verifications/files/{id}/download | Get Verification File Download
+*ElasticEmail::VerificationsApi* | [**verifications_files_by_id_get**](docs/VerificationsApi.md#verifications_files_by_id_get) | **GET** /verifications/files/{id} | Get Verification File
+*ElasticEmail::VerificationsApi* | [**verifications_files_by_id_results_get**](docs/VerificationsApi.md#verifications_files_by_id_results_get) | **GET** /verifications/files/{id}/results | List Verification File Results
+*ElasticEmail::VerificationsApi* | [**verifications_files_by_id_start_post**](docs/VerificationsApi.md#verifications_files_by_id_start_post) | **POST** /verifications/files/{id}/start | Start Verification File
+*ElasticEmail::VerificationsApi* | [**verifications_files_get**](docs/VerificationsApi.md#verifications_files_get) | **GET** /verifications/files | List Verification Files
+*ElasticEmail::VerificationsApi* | [**verifications_files_post**](docs/VerificationsApi.md#verifications_files_post) | **POST** /verifications/files | Upload Verification File
+*ElasticEmail::VerificationsApi* | [**verifications_get**](docs/VerificationsApi.md#verifications_get) | **GET** /verifications | List Email Verifications
+*ElasticEmail::WebhooksApi* | [**webhooks_by_webhookid_delete**](docs/WebhooksApi.md#webhooks_by_webhookid_delete) | **DELETE** /webhooks/{webhookId} | Delete Webhook
+*ElasticEmail::WebhooksApi* | [**webhooks_by_webhookid_get**](docs/WebhooksApi.md#webhooks_by_webhookid_get) | **GET** /webhooks/{webhookId} | Load Webhook
+*ElasticEmail::WebhooksApi* | [**webhooks_by_webhookid_patch**](docs/WebhooksApi.md#webhooks_by_webhookid_patch) | **PATCH** /webhooks/{webhookId} | Update Webhook
+*ElasticEmail::WebhooksApi* | [**webhooks_by_webhookid_secret_rotate_post**](docs/WebhooksApi.md#webhooks_by_webhookid_secret_rotate_post) | **POST** /webhooks/{webhookId}/secret/rotate | Rotate Webhook Signing Secret
+*ElasticEmail::WebhooksApi* | [**webhooks_get**](docs/WebhooksApi.md#webhooks_get) | **GET** /webhooks | List Webhooks
+*ElasticEmail::WebhooksApi* | [**webhooks_post**](docs/WebhooksApi.md#webhooks_post) | **POST** /webhooks | Add Webhook
 
 </details>
 <!-- END GENERATED:api-reference -->
@@ -415,116 +426,229 @@ Class | Method | HTTP request | Description
 
 <!-- BEGIN GENERATED:models -->
 <details>
-<summary><strong>Show all 108 models</strong></summary>
+<summary><strong>Show all 221 models</strong></summary>
 
  - [ElasticEmail::AccessLevel](docs/AccessLevel.md)
- - [ElasticEmail::Account](docs/Account.md)
- - [ElasticEmail::AccountStatusEnum](docs/AccountStatusEnum.md)
- - [ElasticEmail::AccountSummary](docs/AccountSummary.md)
- - [ElasticEmail::ApiKey](docs/ApiKey.md)
- - [ElasticEmail::ApiKeyPayload](docs/ApiKeyPayload.md)
- - [ElasticEmail::BillingDetails](docs/BillingDetails.md)
- - [ElasticEmail::BodyContentType](docs/BodyContentType.md)
- - [ElasticEmail::BodyPart](docs/BodyPart.md)
- - [ElasticEmail::BrandingDetails](docs/BrandingDetails.md)
- - [ElasticEmail::Campaign](docs/Campaign.md)
+ - [ElasticEmail::Api5Actor](docs/Api5Actor.md)
+ - [ElasticEmail::Api5AgentNote](docs/Api5AgentNote.md)
+ - [ElasticEmail::Api5Blocker](docs/Api5Blocker.md)
+ - [ElasticEmail::Api5DnsRecord](docs/Api5DnsRecord.md)
+ - [ElasticEmail::Api5Envelope](docs/Api5Envelope.md)
+ - [ElasticEmail::Api5Meta](docs/Api5Meta.md)
+ - [ElasticEmail::Api5NextStep](docs/Api5NextStep.md)
+ - [ElasticEmail::Api5Operation](docs/Api5Operation.md)
+ - [ElasticEmail::Api5Page](docs/Api5Page.md)
+ - [ElasticEmail::Api5Poll](docs/Api5Poll.md)
+ - [ElasticEmail::Api5Problem](docs/Api5Problem.md)
+ - [ElasticEmail::Api5RequestBody](docs/Api5RequestBody.md)
+ - [ElasticEmail::Api5RequestPart](docs/Api5RequestPart.md)
+ - [ElasticEmail::Api5State](docs/Api5State.md)
+ - [ElasticEmail::ApiKeyChanges](docs/ApiKeyChanges.md)
+ - [ElasticEmail::ApiKeyDetails](docs/ApiKeyDetails.md)
+ - [ElasticEmail::ApiKeyDetailsApi5Envelope](docs/ApiKeyDetailsApi5Envelope.md)
+ - [ElasticEmail::ApiKeyDetailsListApi5Envelope](docs/ApiKeyDetailsListApi5Envelope.md)
+ - [ElasticEmail::ApiKeyPreset](docs/ApiKeyPreset.md)
+ - [ElasticEmail::ApiKeyToAdd](docs/ApiKeyToAdd.md)
+ - [ElasticEmail::BulkEmail](docs/BulkEmail.md)
+ - [ElasticEmail::BulkEmailRecipient](docs/BulkEmailRecipient.md)
+ - [ElasticEmail::CampaignContent](docs/CampaignContent.md)
+ - [ElasticEmail::CampaignDeliveryOptimization](docs/CampaignDeliveryOptimization.md)
+ - [ElasticEmail::CampaignDetails](docs/CampaignDetails.md)
+ - [ElasticEmail::CampaignDetailsApi5Envelope](docs/CampaignDetailsApi5Envelope.md)
+ - [ElasticEmail::CampaignDetailsListApi5Envelope](docs/CampaignDetailsListApi5Envelope.md)
  - [ElasticEmail::CampaignOptions](docs/CampaignOptions.md)
- - [ElasticEmail::CampaignRecipient](docs/CampaignRecipient.md)
+ - [ElasticEmail::CampaignRecipients](docs/CampaignRecipients.md)
+ - [ElasticEmail::CampaignSplitOptimization](docs/CampaignSplitOptimization.md)
+ - [ElasticEmail::CampaignSplitOptions](docs/CampaignSplitOptions.md)
  - [ElasticEmail::CampaignStatus](docs/CampaignStatus.md)
- - [ElasticEmail::CampaignTemplate](docs/CampaignTemplate.md)
- - [ElasticEmail::CertificateValidationStatus](docs/CertificateValidationStatus.md)
- - [ElasticEmail::ChannelLogStatusSummary](docs/ChannelLogStatusSummary.md)
- - [ElasticEmail::CompressionFormat](docs/CompressionFormat.md)
- - [ElasticEmail::ConsentData](docs/ConsentData.md)
+ - [ElasticEmail::CampaignToSave](docs/CampaignToSave.md)
+ - [ElasticEmail::CampaignUtm](docs/CampaignUtm.md)
+ - [ElasticEmail::ChannelStatisticsSummary](docs/ChannelStatisticsSummary.md)
+ - [ElasticEmail::ChannelStatisticsSummaryApi5Envelope](docs/ChannelStatisticsSummaryApi5Envelope.md)
+ - [ElasticEmail::ChannelStatisticsSummaryListApi5Envelope](docs/ChannelStatisticsSummaryListApi5Envelope.md)
  - [ElasticEmail::ConsentTracking](docs/ConsentTracking.md)
- - [ElasticEmail::Contact](docs/Contact.md)
  - [ElasticEmail::ContactActivity](docs/ContactActivity.md)
- - [ElasticEmail::ContactPayload](docs/ContactPayload.md)
+ - [ElasticEmail::ContactAddOutcome](docs/ContactAddOutcome.md)
+ - [ElasticEmail::ContactAddition](docs/ContactAddition.md)
+ - [ElasticEmail::ContactAdditions](docs/ContactAdditions.md)
+ - [ElasticEmail::ContactAdditionsApi5Envelope](docs/ContactAdditionsApi5Envelope.md)
+ - [ElasticEmail::ContactChanges](docs/ContactChanges.md)
+ - [ElasticEmail::ContactConsent](docs/ContactConsent.md)
+ - [ElasticEmail::ContactCustomField](docs/ContactCustomField.md)
+ - [ElasticEmail::ContactDeleteOutcome](docs/ContactDeleteOutcome.md)
+ - [ElasticEmail::ContactDeletion](docs/ContactDeletion.md)
+ - [ElasticEmail::ContactDeletions](docs/ContactDeletions.md)
+ - [ElasticEmail::ContactDeletionsApi5Envelope](docs/ContactDeletionsApi5Envelope.md)
+ - [ElasticEmail::ContactDetails](docs/ContactDetails.md)
+ - [ElasticEmail::ContactDetailsApi5Envelope](docs/ContactDetailsApi5Envelope.md)
+ - [ElasticEmail::ContactDetailsListApi5Envelope](docs/ContactDetailsListApi5Envelope.md)
+ - [ElasticEmail::ContactExport](docs/ContactExport.md)
+ - [ElasticEmail::ContactExportApi5Envelope](docs/ContactExportApi5Envelope.md)
+ - [ElasticEmail::ContactExportCompressionFormat](docs/ContactExportCompressionFormat.md)
+ - [ElasticEmail::ContactExportFileFormat](docs/ContactExportFileFormat.md)
+ - [ElasticEmail::ContactExportStatus](docs/ContactExportStatus.md)
+ - [ElasticEmail::ContactExportStatusApi5Envelope](docs/ContactExportStatusApi5Envelope.md)
+ - [ElasticEmail::ContactHistoryEvent](docs/ContactHistoryEvent.md)
+ - [ElasticEmail::ContactHistoryEventListApi5Envelope](docs/ContactHistoryEventListApi5Envelope.md)
+ - [ElasticEmail::ContactHistoryEventType](docs/ContactHistoryEventType.md)
+ - [ElasticEmail::ContactImport](docs/ContactImport.md)
+ - [ElasticEmail::ContactImportApi5Envelope](docs/ContactImportApi5Envelope.md)
+ - [ElasticEmail::ContactImportFromUrl](docs/ContactImportFromUrl.md)
+ - [ElasticEmail::ContactSelectionByEmails](docs/ContactSelectionByEmails.md)
+ - [ElasticEmail::ContactSelectionByRule](docs/ContactSelectionByRule.md)
  - [ElasticEmail::ContactSource](docs/ContactSource.md)
  - [ElasticEmail::ContactStatus](docs/ContactStatus.md)
- - [ElasticEmail::ContactUpdatePayload](docs/ContactUpdatePayload.md)
- - [ElasticEmail::ContactsList](docs/ContactsList.md)
- - [ElasticEmail::DKIMRecord](docs/DKIMRecord.md)
- - [ElasticEmail::DeliveryOptimizationType](docs/DeliveryOptimizationType.md)
- - [ElasticEmail::DomainData](docs/DomainData.md)
- - [ElasticEmail::DomainDetail](docs/DomainDetail.md)
- - [ElasticEmail::DomainOwner](docs/DomainOwner.md)
- - [ElasticEmail::DomainPayload](docs/DomainPayload.md)
- - [ElasticEmail::DomainUpdatePayload](docs/DomainUpdatePayload.md)
+ - [ElasticEmail::ContactToAdd](docs/ContactToAdd.md)
+ - [ElasticEmail::ContactsDeleted](docs/ContactsDeleted.md)
+ - [ElasticEmail::ContactsDeletedApi5Envelope](docs/ContactsDeletedApi5Envelope.md)
+ - [ElasticEmail::ContactsToAdd](docs/ContactsToAdd.md)
+ - [ElasticEmail::CreditChange](docs/CreditChange.md)
+ - [ElasticEmail::DomainBounces](docs/DomainBounces.md)
+ - [ElasticEmail::DomainCertificate](docs/DomainCertificate.md)
+ - [ElasticEmail::DomainCertificateStatus](docs/DomainCertificateStatus.md)
+ - [ElasticEmail::DomainDetails](docs/DomainDetails.md)
+ - [ElasticEmail::DomainDetailsApi5Envelope](docs/DomainDetailsApi5Envelope.md)
+ - [ElasticEmail::DomainDetailsListApi5Envelope](docs/DomainDetailsListApi5Envelope.md)
+ - [ElasticEmail::DomainDkimRecord](docs/DomainDkimRecord.md)
+ - [ElasticEmail::DomainDkimRecordApi5Envelope](docs/DomainDkimRecordApi5Envelope.md)
+ - [ElasticEmail::DomainDnsChecks](docs/DomainDnsChecks.md)
+ - [ElasticEmail::DomainRestriction](docs/DomainRestriction.md)
+ - [ElasticEmail::DomainRestrictionApi5Envelope](docs/DomainRestrictionApi5Envelope.md)
+ - [ElasticEmail::DomainToAdd](docs/DomainToAdd.md)
+ - [ElasticEmail::DomainToUpdate](docs/DomainToUpdate.md)
+ - [ElasticEmail::DomainTracking](docs/DomainTracking.md)
+ - [ElasticEmail::DomainTrackingStatus](docs/DomainTrackingStatus.md)
+ - [ElasticEmail::DomainTrackingType](docs/DomainTrackingType.md)
+ - [ElasticEmail::EmailBodyPart](docs/EmailBodyPart.md)
+ - [ElasticEmail::EmailBodyType](docs/EmailBodyType.md)
  - [ElasticEmail::EmailContent](docs/EmailContent.md)
- - [ElasticEmail::EmailData](docs/EmailData.md)
- - [ElasticEmail::EmailJobFailedStatus](docs/EmailJobFailedStatus.md)
- - [ElasticEmail::EmailJobStatus](docs/EmailJobStatus.md)
- - [ElasticEmail::EmailMessageData](docs/EmailMessageData.md)
- - [ElasticEmail::EmailPredictedValidationStatus](docs/EmailPredictedValidationStatus.md)
- - [ElasticEmail::EmailRecipient](docs/EmailRecipient.md)
- - [ElasticEmail::EmailSend](docs/EmailSend.md)
- - [ElasticEmail::EmailStatus](docs/EmailStatus.md)
- - [ElasticEmail::EmailTransactionalMessageData](docs/EmailTransactionalMessageData.md)
- - [ElasticEmail::EmailValidationResult](docs/EmailValidationResult.md)
- - [ElasticEmail::EmailValidationStatus](docs/EmailValidationStatus.md)
- - [ElasticEmail::EmailView](docs/EmailView.md)
- - [ElasticEmail::EmailsPayload](docs/EmailsPayload.md)
- - [ElasticEmail::EncodingType](docs/EncodingType.md)
+ - [ElasticEmail::EmailEncoding](docs/EmailEncoding.md)
+ - [ElasticEmail::EmailFailureReason](docs/EmailFailureReason.md)
+ - [ElasticEmail::EmailHeader](docs/EmailHeader.md)
+ - [ElasticEmail::EmailMergeField](docs/EmailMergeField.md)
+ - [ElasticEmail::EmailMessage](docs/EmailMessage.md)
+ - [ElasticEmail::EmailMessageApi5Envelope](docs/EmailMessageApi5Envelope.md)
+ - [ElasticEmail::EmailMessageAttachment](docs/EmailMessageAttachment.md)
+ - [ElasticEmail::EmailMessageStatus](docs/EmailMessageStatus.md)
+ - [ElasticEmail::EmailOptions](docs/EmailOptions.md)
+ - [ElasticEmail::EmailPredictedVerificationStatus](docs/EmailPredictedVerificationStatus.md)
+ - [ElasticEmail::EmailRecipientFailure](docs/EmailRecipientFailure.md)
+ - [ElasticEmail::EmailSendResult](docs/EmailSendResult.md)
+ - [ElasticEmail::EmailSendResultApi5Envelope](docs/EmailSendResultApi5Envelope.md)
+ - [ElasticEmail::EmailSettings](docs/EmailSettings.md)
+ - [ElasticEmail::EmailSettingsChanges](docs/EmailSettingsChanges.md)
+ - [ElasticEmail::EmailTransactionProgress](docs/EmailTransactionProgress.md)
+ - [ElasticEmail::EmailTransactionRecipients](docs/EmailTransactionRecipients.md)
+ - [ElasticEmail::EmailTransactionStatus](docs/EmailTransactionStatus.md)
+ - [ElasticEmail::EmailTransactionStatusApi5Envelope](docs/EmailTransactionStatusApi5Envelope.md)
+ - [ElasticEmail::EmailUtm](docs/EmailUtm.md)
+ - [ElasticEmail::EmailVerification](docs/EmailVerification.md)
+ - [ElasticEmail::EmailVerificationApi5Envelope](docs/EmailVerificationApi5Envelope.md)
+ - [ElasticEmail::EmailVerificationListApi5Envelope](docs/EmailVerificationListApi5Envelope.md)
+ - [ElasticEmail::EmailVerificationStatus](docs/EmailVerificationStatus.md)
+ - [ElasticEmail::EmailsToSuppress](docs/EmailsToSuppress.md)
+ - [ElasticEmail::EventDetails](docs/EventDetails.md)
+ - [ElasticEmail::EventDetailsListApi5Envelope](docs/EventDetailsListApi5Envelope.md)
+ - [ElasticEmail::EventExport](docs/EventExport.md)
+ - [ElasticEmail::EventExportApi5Envelope](docs/EventExportApi5Envelope.md)
+ - [ElasticEmail::EventExportCompressionFormat](docs/EventExportCompressionFormat.md)
+ - [ElasticEmail::EventExportFileFormat](docs/EventExportFileFormat.md)
+ - [ElasticEmail::EventExportStatus](docs/EventExportStatus.md)
+ - [ElasticEmail::EventExportStatusApi5Envelope](docs/EventExportStatusApi5Envelope.md)
+ - [ElasticEmail::EventHorizon](docs/EventHorizon.md)
+ - [ElasticEmail::EventMessageCategory](docs/EventMessageCategory.md)
+ - [ElasticEmail::EventOrderBy](docs/EventOrderBy.md)
  - [ElasticEmail::EventType](docs/EventType.md)
- - [ElasticEmail::EventsOrderBy](docs/EventsOrderBy.md)
- - [ElasticEmail::ExportFileFormats](docs/ExportFileFormats.md)
- - [ElasticEmail::ExportLink](docs/ExportLink.md)
- - [ElasticEmail::ExportStatus](docs/ExportStatus.md)
- - [ElasticEmail::FeatureDetails](docs/FeatureDetails.md)
- - [ElasticEmail::FileInfo](docs/FileInfo.md)
- - [ElasticEmail::FilePayload](docs/FilePayload.md)
- - [ElasticEmail::FileUploadResult](docs/FileUploadResult.md)
- - [ElasticEmail::IdentityDetails](docs/IdentityDetails.md)
- - [ElasticEmail::InboundPayload](docs/InboundPayload.md)
- - [ElasticEmail::InboundRoute](docs/InboundRoute.md)
- - [ElasticEmail::InboundRouteActionType](docs/InboundRouteActionType.md)
- - [ElasticEmail::InboundRouteFilterType](docs/InboundRouteFilterType.md)
- - [ElasticEmail::ListPayload](docs/ListPayload.md)
- - [ElasticEmail::ListUpdatePayload](docs/ListUpdatePayload.md)
- - [ElasticEmail::LogJobStatus](docs/LogJobStatus.md)
- - [ElasticEmail::LogStatusSummary](docs/LogStatusSummary.md)
- - [ElasticEmail::MergeEmailPayload](docs/MergeEmailPayload.md)
- - [ElasticEmail::MessageAttachment](docs/MessageAttachment.md)
- - [ElasticEmail::MessageCategory](docs/MessageCategory.md)
- - [ElasticEmail::MessageCategoryEnum](docs/MessageCategoryEnum.md)
+ - [ElasticEmail::InboundAction](docs/InboundAction.md)
+ - [ElasticEmail::InboundFilterType](docs/InboundFilterType.md)
+ - [ElasticEmail::InboundRouteChanges](docs/InboundRouteChanges.md)
+ - [ElasticEmail::InboundRouteDetails](docs/InboundRouteDetails.md)
+ - [ElasticEmail::InboundRouteDetailsApi5Envelope](docs/InboundRouteDetailsApi5Envelope.md)
+ - [ElasticEmail::InboundRouteDetailsListApi5Envelope](docs/InboundRouteDetailsListApi5Envelope.md)
+ - [ElasticEmail::InboundRouteOrder](docs/InboundRouteOrder.md)
+ - [ElasticEmail::InboundRouteToAdd](docs/InboundRouteToAdd.md)
+ - [ElasticEmail::ListChanges](docs/ListChanges.md)
+ - [ElasticEmail::ListContactChange](docs/ListContactChange.md)
+ - [ElasticEmail::ListContactChanges](docs/ListContactChanges.md)
+ - [ElasticEmail::ListContactChangesApi5Envelope](docs/ListContactChangesApi5Envelope.md)
+ - [ElasticEmail::ListContactEmails](docs/ListContactEmails.md)
+ - [ElasticEmail::ListContactOutcome](docs/ListContactOutcome.md)
+ - [ElasticEmail::ListContactRule](docs/ListContactRule.md)
+ - [ElasticEmail::ListDetails](docs/ListDetails.md)
+ - [ElasticEmail::ListDetailsApi5Envelope](docs/ListDetailsApi5Envelope.md)
+ - [ElasticEmail::ListDetailsListApi5Envelope](docs/ListDetailsListApi5Envelope.md)
+ - [ElasticEmail::ListToAdd](docs/ListToAdd.md)
+ - [ElasticEmail::ListedTemplateScope](docs/ListedTemplateScope.md)
+ - [ElasticEmail::MergeFileEmail](docs/MergeFileEmail.md)
+ - [ElasticEmail::MessageEvent](docs/MessageEvent.md)
+ - [ElasticEmail::MessageEventHistory](docs/MessageEventHistory.md)
+ - [ElasticEmail::MessageEventHistoryApi5Envelope](docs/MessageEventHistoryApi5Envelope.md)
  - [ElasticEmail::NewApiKey](docs/NewApiKey.md)
- - [ElasticEmail::NewSmtpCredentials](docs/NewSmtpCredentials.md)
- - [ElasticEmail::Options](docs/Options.md)
- - [ElasticEmail::ProfileDetails](docs/ProfileDetails.md)
- - [ElasticEmail::RecipientEvent](docs/RecipientEvent.md)
- - [ElasticEmail::Segment](docs/Segment.md)
- - [ElasticEmail::SegmentPayload](docs/SegmentPayload.md)
- - [ElasticEmail::SendingDetails](docs/SendingDetails.md)
- - [ElasticEmail::SmtpCredentials](docs/SmtpCredentials.md)
- - [ElasticEmail::SmtpCredentialsPayload](docs/SmtpCredentialsPayload.md)
- - [ElasticEmail::SortOrderItem](docs/SortOrderItem.md)
- - [ElasticEmail::SplitOptimizationType](docs/SplitOptimizationType.md)
- - [ElasticEmail::SplitOptions](docs/SplitOptions.md)
- - [ElasticEmail::SubAccountInfo](docs/SubAccountInfo.md)
- - [ElasticEmail::SubaccountEmailCreditsPayload](docs/SubaccountEmailCreditsPayload.md)
- - [ElasticEmail::SubaccountEmailSettings](docs/SubaccountEmailSettings.md)
- - [ElasticEmail::SubaccountEmailSettingsPayload](docs/SubaccountEmailSettingsPayload.md)
- - [ElasticEmail::SubaccountPayload](docs/SubaccountPayload.md)
- - [ElasticEmail::SubaccountSettingsInfo](docs/SubaccountSettingsInfo.md)
- - [ElasticEmail::SubaccountSettingsInfoPayload](docs/SubaccountSettingsInfoPayload.md)
+ - [ElasticEmail::NewApiKeyApi5Envelope](docs/NewApiKeyApi5Envelope.md)
+ - [ElasticEmail::NewSmtpCredential](docs/NewSmtpCredential.md)
+ - [ElasticEmail::NewSmtpCredentialApi5Envelope](docs/NewSmtpCredentialApi5Envelope.md)
+ - [ElasticEmail::SegmentChanges](docs/SegmentChanges.md)
+ - [ElasticEmail::SegmentDetails](docs/SegmentDetails.md)
+ - [ElasticEmail::SegmentDetailsApi5Envelope](docs/SegmentDetailsApi5Envelope.md)
+ - [ElasticEmail::SegmentDetailsListApi5Envelope](docs/SegmentDetailsListApi5Envelope.md)
+ - [ElasticEmail::SegmentToAdd](docs/SegmentToAdd.md)
+ - [ElasticEmail::SmtpCredentialChanges](docs/SmtpCredentialChanges.md)
+ - [ElasticEmail::SmtpCredentialDetails](docs/SmtpCredentialDetails.md)
+ - [ElasticEmail::SmtpCredentialDetailsApi5Envelope](docs/SmtpCredentialDetailsApi5Envelope.md)
+ - [ElasticEmail::SmtpCredentialDetailsListApi5Envelope](docs/SmtpCredentialDetailsListApi5Envelope.md)
+ - [ElasticEmail::SmtpCredentialToAdd](docs/SmtpCredentialToAdd.md)
+ - [ElasticEmail::StatisticsSummary](docs/StatisticsSummary.md)
+ - [ElasticEmail::StatisticsSummaryApi5Envelope](docs/StatisticsSummaryApi5Envelope.md)
+ - [ElasticEmail::StoredFile](docs/StoredFile.md)
+ - [ElasticEmail::StoredFileApi5Envelope](docs/StoredFileApi5Envelope.md)
+ - [ElasticEmail::StoredFileListApi5Envelope](docs/StoredFileListApi5Envelope.md)
+ - [ElasticEmail::SubaccountCreated](docs/SubaccountCreated.md)
+ - [ElasticEmail::SubaccountCreatedApi5Envelope](docs/SubaccountCreatedApi5Envelope.md)
+ - [ElasticEmail::SubaccountDetails](docs/SubaccountDetails.md)
+ - [ElasticEmail::SubaccountDetailsApi5Envelope](docs/SubaccountDetailsApi5Envelope.md)
+ - [ElasticEmail::SubaccountDetailsListApi5Envelope](docs/SubaccountDetailsListApi5Envelope.md)
+ - [ElasticEmail::SubaccountStatus](docs/SubaccountStatus.md)
+ - [ElasticEmail::SubaccountToAdd](docs/SubaccountToAdd.md)
  - [ElasticEmail::Suppression](docs/Suppression.md)
- - [ElasticEmail::Template](docs/Template.md)
- - [ElasticEmail::TemplatePayload](docs/TemplatePayload.md)
+ - [ElasticEmail::SuppressionApi5Envelope](docs/SuppressionApi5Envelope.md)
+ - [ElasticEmail::SuppressionImport](docs/SuppressionImport.md)
+ - [ElasticEmail::SuppressionImportApi5Envelope](docs/SuppressionImportApi5Envelope.md)
+ - [ElasticEmail::SuppressionListApi5Envelope](docs/SuppressionListApi5Envelope.md)
+ - [ElasticEmail::SuppressionType](docs/SuppressionType.md)
+ - [ElasticEmail::SuppressionsAdded](docs/SuppressionsAdded.md)
+ - [ElasticEmail::SuppressionsAddedApi5Envelope](docs/SuppressionsAddedApi5Envelope.md)
+ - [ElasticEmail::SuppressionsToAdd](docs/SuppressionsToAdd.md)
+ - [ElasticEmail::TemplateBodyPart](docs/TemplateBodyPart.md)
+ - [ElasticEmail::TemplateBodyType](docs/TemplateBodyType.md)
+ - [ElasticEmail::TemplateCategoryItem](docs/TemplateCategoryItem.md)
+ - [ElasticEmail::TemplateCategoryItemListApi5Envelope](docs/TemplateCategoryItemListApi5Envelope.md)
+ - [ElasticEmail::TemplateDetails](docs/TemplateDetails.md)
+ - [ElasticEmail::TemplateDetailsApi5Envelope](docs/TemplateDetailsApi5Envelope.md)
+ - [ElasticEmail::TemplateDetailsListApi5Envelope](docs/TemplateDetailsListApi5Envelope.md)
+ - [ElasticEmail::TemplateListCategory](docs/TemplateListCategory.md)
  - [ElasticEmail::TemplateScope](docs/TemplateScope.md)
+ - [ElasticEmail::TemplateToSave](docs/TemplateToSave.md)
  - [ElasticEmail::TemplateType](docs/TemplateType.md)
- - [ElasticEmail::TrackingType](docs/TrackingType.md)
- - [ElasticEmail::TrackingValidationStatus](docs/TrackingValidationStatus.md)
- - [ElasticEmail::TransactionalRecipient](docs/TransactionalRecipient.md)
- - [ElasticEmail::UsageDetails](docs/UsageDetails.md)
- - [ElasticEmail::Utm](docs/Utm.md)
- - [ElasticEmail::VerificationFileResult](docs/VerificationFileResult.md)
- - [ElasticEmail::VerificationFileResultDetails](docs/VerificationFileResultDetails.md)
- - [ElasticEmail::VerificationStatus](docs/VerificationStatus.md)
- - [ElasticEmail::Webhook](docs/Webhook.md)
- - [ElasticEmail::WebhookCreatePayload](docs/WebhookCreatePayload.md)
- - [ElasticEmail::WebhookDeliveryMethod](docs/WebhookDeliveryMethod.md)
- - [ElasticEmail::WebhookUpdatePayload](docs/WebhookUpdatePayload.md)
+ - [ElasticEmail::TransactionalEmail](docs/TransactionalEmail.md)
+ - [ElasticEmail::TransactionalEmailRecipients](docs/TransactionalEmailRecipients.md)
+ - [ElasticEmail::VerificationFile](docs/VerificationFile.md)
+ - [ElasticEmail::VerificationFileApi5Envelope](docs/VerificationFileApi5Envelope.md)
+ - [ElasticEmail::VerificationFileDownload](docs/VerificationFileDownload.md)
+ - [ElasticEmail::VerificationFileDownloadApi5Envelope](docs/VerificationFileDownloadApi5Envelope.md)
+ - [ElasticEmail::VerificationFileListApi5Envelope](docs/VerificationFileListApi5Envelope.md)
+ - [ElasticEmail::VerificationFileStart](docs/VerificationFileStart.md)
+ - [ElasticEmail::VerificationFileStartApi5Envelope](docs/VerificationFileStartApi5Envelope.md)
+ - [ElasticEmail::VerificationFileState](docs/VerificationFileState.md)
+ - [ElasticEmail::VerificationFileUpload](docs/VerificationFileUpload.md)
+ - [ElasticEmail::WebhookChanges](docs/WebhookChanges.md)
+ - [ElasticEmail::WebhookDelivery](docs/WebhookDelivery.md)
+ - [ElasticEmail::WebhookDetails](docs/WebhookDetails.md)
+ - [ElasticEmail::WebhookDetailsApi5Envelope](docs/WebhookDetailsApi5Envelope.md)
+ - [ElasticEmail::WebhookDetailsListApi5Envelope](docs/WebhookDetailsListApi5Envelope.md)
+ - [ElasticEmail::WebhookEventChanges](docs/WebhookEventChanges.md)
+ - [ElasticEmail::WebhookEvents](docs/WebhookEvents.md)
+ - [ElasticEmail::WebhookEventsToAdd](docs/WebhookEventsToAdd.md)
+ - [ElasticEmail::WebhookToAdd](docs/WebhookToAdd.md)
 
 </details>
 <!-- END GENERATED:models -->
@@ -541,13 +665,13 @@ bundle exec rspec
 ## Versioning
 
 <!-- BEGIN GENERATED:versioning -->
-The SDK follows the Elastic Email API v4. Package versions and release notes are listed on [RubyGems](https://rubygems.org/gems/ElasticEmail/versions) and in [GitHub Releases](https://github.com/ElasticEmail/elasticemail-ruby/releases).
+The SDK follows the Elastic Email API v5. Package versions and release notes are listed on [RubyGems](https://rubygems.org/gems/ElasticEmail/versions) and in [GitHub Releases](https://github.com/ElasticEmail/elasticemail-ruby/releases).
 
 <details>
 <summary>Build details</summary>
 
-- API version: 4.0.0
-- SDK version: 4.5.2
+- API version: 5.0.0
+- SDK version: 5.0.0
 - Generator version: 7.27.0
 - Build package: `org.openapitools.codegen.languages.RubyClientCodegen`
 
@@ -573,7 +697,7 @@ This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.
 > The fastest way to get help is the **chat widget on [elasticemail.com](https://elasticemail.com)**. Our support team can help with your account, sending, deliverability and API questions.
 
 - 💬 [Chat with support on elasticemail.com](https://elasticemail.com) (preferred)
-- 📚 [API documentation](https://elasticemail.com/developers/api-documentation/rest-api)
+- 📚 [API documentation](https://docs.elasticemail.com/docs/api-reference/v5)
 - 🧪 [Examples repository](https://github.com/ElasticEmail/elasticemail-examples)
 - 🐛 [GitHub issues](https://github.com/ElasticEmail/elasticemail-ruby/issues), for bugs in this SDK only
 <!-- END GENERATED:support -->

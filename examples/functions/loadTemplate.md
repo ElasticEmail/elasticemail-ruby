@@ -39,7 +39,7 @@ api_key = ENV['ELASTICEMAIL_API_KEY']
 abort 'Set the ELASTICEMAIL_API_KEY environment variable to your Elastic Email API key.' if api_key.to_s.empty?
 
 ElasticEmail.configure do |config|
-  config.api_key['X-ElasticEmail-ApiKey'] = api_key
+  config.api_key['X-Auth-Token'] = api_key
 end
 ```
 
@@ -49,12 +49,12 @@ Create an instance of `TemplatesApi`:
 templates = ElasticEmail::TemplatesApi.new
 ```
 
-Call `templates_by_name_get` with the template name and print the result:
+Call `templates_by_templatename_get` with the template name and print the result:
 
 ```ruby
 begin
-  result = templates.templates_by_name_get('hello_template')
-  pp result.to_hash
+  result = templates.templates_by_templatename_get('hello_template')
+  pp result.data.to_hash
 rescue ElasticEmail::ApiError => e
   abort "Elastic Email API error #{e.code}: #{e.response_body}"
 end
@@ -75,14 +75,14 @@ api_key = ENV['ELASTICEMAIL_API_KEY']
 abort 'Set the ELASTICEMAIL_API_KEY environment variable to your Elastic Email API key.' if api_key.to_s.empty?
 
 ElasticEmail.configure do |config|
-  config.api_key['X-ElasticEmail-ApiKey'] = api_key
+  config.api_key['X-Auth-Token'] = api_key
 end
 
 templates = ElasticEmail::TemplatesApi.new
 
 begin
-  result = templates.templates_by_name_get('hello_template')
-  pp result.to_hash
+  result = templates.templates_by_templatename_get('hello_template')
+  pp result.data.to_hash
 rescue ElasticEmail::ApiError => e
   abort "Elastic Email API error #{e.code}: #{e.response_body}"
 end

@@ -39,7 +39,7 @@ api_key = ENV['ELASTICEMAIL_API_KEY']
 abort 'Set the ELASTICEMAIL_API_KEY environment variable to your Elastic Email API key.' if api_key.to_s.empty?
 
 ElasticEmail.configure do |config|
-  config.api_key['X-ElasticEmail-ApiKey'] = api_key
+  config.api_key['X-Auth-Token'] = api_key
 end
 ```
 
@@ -49,16 +49,16 @@ Create an instance of `ContactsApi`:
 contacts = ElasticEmail::ContactsApi.new
 ```
 
-Call `contacts_export_post` with the file format, compression and file name, and print the result. It holds the link to download the file:
+Call `contacts_export_all_post` with the file format, compression and file name, and print the result. It holds the link to download the file:
 
 ```ruby
 begin
-  result = contacts.contacts_export_post(
-    file_format: ElasticEmail::ExportFileFormats::CSV,
-    compression_format: ElasticEmail::CompressionFormat::NONE,
+  result = contacts.contacts_export_all_post(
+    file_format: ElasticEmail::ContactExportFileFormat::CSV,
+    compression_format: ElasticEmail::ContactExportCompressionFormat::NONE,
     file_name: 'exported.csv'
   )
-  pp result.to_hash
+  pp result.data.to_hash
 rescue ElasticEmail::ApiError => e
   abort "Elastic Email API error #{e.code}: #{e.response_body}"
 end
@@ -70,8 +70,9 @@ end
 # Export Contacts
 #
 # Exports contacts to a downloadable file and prints the download link.
-# Options: file_format (Csv, Xml, Json), compression_format (None, Zip), file_name,
-# and either emails (an array of addresses) or rule (e.g. "Status = Engaged") to pick contacts.
+# Options: file_format (Csv, Xml, Json), compression_format (None, Zip), file_name.
+# To export only some contacts, use contacts_export_post (an array of emails)
+# or contacts_export_by_rule_post (a rule, e.g. "Status = Engaged").
 #
 # Required API key access level: Export
 
@@ -81,18 +82,18 @@ api_key = ENV['ELASTICEMAIL_API_KEY']
 abort 'Set the ELASTICEMAIL_API_KEY environment variable to your Elastic Email API key.' if api_key.to_s.empty?
 
 ElasticEmail.configure do |config|
-  config.api_key['X-ElasticEmail-ApiKey'] = api_key
+  config.api_key['X-Auth-Token'] = api_key
 end
 
 contacts = ElasticEmail::ContactsApi.new
 
 begin
-  result = contacts.contacts_export_post(
-    file_format: ElasticEmail::ExportFileFormats::CSV,
-    compression_format: ElasticEmail::CompressionFormat::NONE,
+  result = contacts.contacts_export_all_post(
+    file_format: ElasticEmail::ContactExportFileFormat::CSV,
+    compression_format: ElasticEmail::ContactExportCompressionFormat::NONE,
     file_name: 'exported.csv'
   )
-  pp result.to_hash
+  pp result.data.to_hash
 rescue ElasticEmail::ApiError => e
   abort "Elastic Email API error #{e.code}: #{e.response_body}"
 end

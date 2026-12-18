@@ -1,6 +1,6 @@
 # ElasticEmail::FilesApi
 
-All URIs are relative to *https://api.elasticemail.com/v4*
+All URIs are relative to *https://api.elasticemail.com/v5*
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -13,11 +13,11 @@ All URIs are relative to *https://api.elasticemail.com/v4*
 
 ## files_by_name_delete
 
-> files_by_name_delete(name)
+> <Api5Envelope> files_by_name_delete(name, opts)
 
 Delete File
 
-Permanently deletes the file from your Account. Required Access Level: ModifyFiles
+Permanently deletes all of the account's files with the given name, including any historical duplicates. Required Access Level: ModifyFiles
 
 ### Examples
 
@@ -27,17 +27,21 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::FilesApi.new
-name = 'filename.txt' # String | Name of your file including extension.
+name = 'name_example' # String | Name of the files to delete. Every file with this name on the account is removed.
+opts = {
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
 
 begin
   # Delete File
-  api_instance.files_by_name_delete(name)
+  result = api_instance.files_by_name_delete(name, opts)
+  p result
 rescue ElasticEmail::ApiError => e
   puts "Error when calling FilesApi->files_by_name_delete: #{e}"
 end
@@ -45,17 +49,17 @@ end
 
 #### Using the files_by_name_delete_with_http_info variant
 
-This returns an Array which contains the response data (`nil` in this case), status code and headers.
+This returns an Array which contains the response data, status code and headers.
 
-> <Array(nil, Integer, Hash)> files_by_name_delete_with_http_info(name)
+> <Array(<Api5Envelope>, Integer, Hash)> files_by_name_delete_with_http_info(name, opts)
 
 ```ruby
 begin
   # Delete File
-  data, status_code, headers = api_instance.files_by_name_delete_with_http_info(name)
+  data, status_code, headers = api_instance.files_by_name_delete_with_http_info(name, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => nil
+  p data # => <Api5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling FilesApi->files_by_name_delete_with_http_info: #{e}"
 end
@@ -65,11 +69,12 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **name** | **String** | Name of your file including extension. |  |
+| **name** | **String** | Name of the files to delete. Every file with this name on the account is removed. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-nil (empty response body)
+[**Api5Envelope**](Api5Envelope.md)
 
 ### Authorization
 
@@ -78,16 +83,16 @@ nil (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: application/json, application/problem+json
 
 
 ## files_by_name_get
 
-> File files_by_name_get(name)
+> File files_by_name_get(name, opts)
 
 Download File
 
-Gets content of the specified File. Required Access Level: ViewFiles
+Downloads the file bytes. Errors are returned as problem responses instead of file content. Required Access Level: ViewFiles
 
 ### Examples
 
@@ -97,17 +102,20 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::FilesApi.new
-name = 'filename.txt' # String | Name of your file including extension.
+name = 'name_example' # String | Name of the file to download.
+opts = {
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
 
 begin
   # Download File
-  result = api_instance.files_by_name_get(name)
+  result = api_instance.files_by_name_get(name, opts)
   p result
 rescue ElasticEmail::ApiError => e
   puts "Error when calling FilesApi->files_by_name_get: #{e}"
@@ -118,12 +126,12 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(File, Integer, Hash)> files_by_name_get_with_http_info(name)
+> <Array(File, Integer, Hash)> files_by_name_get_with_http_info(name, opts)
 
 ```ruby
 begin
   # Download File
-  data, status_code, headers = api_instance.files_by_name_get_with_http_info(name)
+  data, status_code, headers = api_instance.files_by_name_get_with_http_info(name, opts)
   p status_code # => 2xx
   p headers # => { ... }
   p data # => File
@@ -136,7 +144,8 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **name** | **String** | Name of your file including extension. |  |
+| **name** | **String** | Name of the file to download. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
@@ -149,16 +158,16 @@ end
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: application/*
+- **Accept**: application/*, application/problem+json
 
 
 ## files_by_name_info_get
 
-> <FileInfo> files_by_name_info_get(name)
+> <StoredFileApi5Envelope> files_by_name_info_get(name, opts)
 
 Load File Details
 
-Returns the specified File's details. Required Access Level: ViewFiles
+Returns metadata for a file owned by the account. Required Access Level: ViewFiles
 
 ### Examples
 
@@ -168,17 +177,20 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::FilesApi.new
-name = 'filename.txt' # String | Name of your file including extension.
+name = 'name_example' # String | Name of the file.
+opts = {
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
 
 begin
   # Load File Details
-  result = api_instance.files_by_name_info_get(name)
+  result = api_instance.files_by_name_info_get(name, opts)
   p result
 rescue ElasticEmail::ApiError => e
   puts "Error when calling FilesApi->files_by_name_info_get: #{e}"
@@ -189,15 +201,15 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<FileInfo>, Integer, Hash)> files_by_name_info_get_with_http_info(name)
+> <Array(<StoredFileApi5Envelope>, Integer, Hash)> files_by_name_info_get_with_http_info(name, opts)
 
 ```ruby
 begin
   # Load File Details
-  data, status_code, headers = api_instance.files_by_name_info_get_with_http_info(name)
+  data, status_code, headers = api_instance.files_by_name_info_get_with_http_info(name, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <FileInfo>
+  p data # => <StoredFileApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling FilesApi->files_by_name_info_get_with_http_info: #{e}"
 end
@@ -207,11 +219,12 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **name** | **String** | Name of your file including extension. |  |
+| **name** | **String** | Name of the file. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**FileInfo**](FileInfo.md)
+[**StoredFileApi5Envelope**](StoredFileApi5Envelope.md)
 
 ### Authorization
 
@@ -220,16 +233,16 @@ end
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 
 
 ## files_get
 
-> <Array<FileInfo>> files_get(opts)
+> <StoredFileListApi5Envelope> files_get(opts)
 
 List Files
 
-Returns a list of all your available files. Required Access Level: ViewFiles
+Returns a page of files owned by the account, ordered by creation ID ascending. Required Access Level: ViewFiles
 
 ### Examples
 
@@ -239,15 +252,16 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::FilesApi.new
 opts = {
-  limit: 100, # Integer | Maximum number of returned items.
-  offset: 20 # Integer | How many items should be returned ahead.
+  limit: 56, # Integer | Maximum number of files to return.
+  offset: 56, # Integer | Number of files to skip.
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 }
 
 begin
@@ -263,7 +277,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<Array<FileInfo>>, Integer, Hash)> files_get_with_http_info(opts)
+> <Array(<StoredFileListApi5Envelope>, Integer, Hash)> files_get_with_http_info(opts)
 
 ```ruby
 begin
@@ -271,7 +285,7 @@ begin
   data, status_code, headers = api_instance.files_get_with_http_info(opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <Array<FileInfo>>
+  p data # => <StoredFileListApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling FilesApi->files_get_with_http_info: #{e}"
 end
@@ -281,12 +295,13 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **limit** | **Integer** | Maximum number of returned items. | [optional] |
-| **offset** | **Integer** | How many items should be returned ahead. | [optional] |
+| **limit** | **Integer** | Maximum number of files to return. | [optional][default to 50] |
+| **offset** | **Integer** | Number of files to skip. | [optional][default to 0] |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**Array&lt;FileInfo&gt;**](FileInfo.md)
+[**StoredFileListApi5Envelope**](StoredFileListApi5Envelope.md)
 
 ### Authorization
 
@@ -295,16 +310,16 @@ end
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 
 
 ## files_post
 
-> <FileInfo> files_post(file_payload, opts)
+> <StoredFileApi5Envelope> files_post(body, opts)
 
 Upload File
 
-Uploads selected file to the server. Required Access Level: ModifyFiles
+Uploads one file sent as the raw request body, with its name in Content-Disposition. Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. Required Access Level: ModifyFiles
 
 ### Examples
 
@@ -314,20 +329,22 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::FilesApi.new
-file_payload = ElasticEmail::FilePayload.new({binary_content: 'binary_content_example'}) # FilePayload | 
+body = File.new('/path/to/some/file') # File | Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. File sent as the whole body, with its name in Content-Disposition.
 opts = {
-  expires_after_days: 56 # Integer | After how many days should the file be deleted.
+  content_disposition: 'content_disposition_example', # String | The file's name, as attachment; filename=\"name.ext\" (or filename*= for a non-ASCII name).
+  expires_after_days: 56, # Integer | Days to retain the file; defaults to 35. A value of zero or less means no expiry.
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 }
 
 begin
   # Upload File
-  result = api_instance.files_post(file_payload, opts)
+  result = api_instance.files_post(body, opts)
   p result
 rescue ElasticEmail::ApiError => e
   puts "Error when calling FilesApi->files_post: #{e}"
@@ -338,15 +355,15 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<FileInfo>, Integer, Hash)> files_post_with_http_info(file_payload, opts)
+> <Array(<StoredFileApi5Envelope>, Integer, Hash)> files_post_with_http_info(body, opts)
 
 ```ruby
 begin
   # Upload File
-  data, status_code, headers = api_instance.files_post_with_http_info(file_payload, opts)
+  data, status_code, headers = api_instance.files_post_with_http_info(body, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <FileInfo>
+  p data # => <StoredFileApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling FilesApi->files_post_with_http_info: #{e}"
 end
@@ -356,12 +373,14 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **file_payload** | [**FilePayload**](FilePayload.md) |  |  |
-| **expires_after_days** | **Integer** | After how many days should the file be deleted. | [optional] |
+| **body** | **File** | Send the file&#39;s raw bytes as the whole body, not JSON or multipart, with the file&#39;s own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation&#39;s other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. File sent as the whole body, with its name in Content-Disposition. |  |
+| **content_disposition** | **String** | The file&#39;s name, as attachment; filename&#x3D;\&quot;name.ext\&quot; (or filename*&#x3D; for a non-ASCII name). | [optional] |
+| **expires_after_days** | **Integer** | Days to retain the file; defaults to 35. A value of zero or less means no expiry. | [optional][default to 35] |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**FileInfo**](FileInfo.md)
+[**StoredFileApi5Envelope**](StoredFileApi5Envelope.md)
 
 ### Authorization
 
@@ -369,6 +388,6 @@ end
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: application/json
+- **Content-Type**: application/octet-stream
+- **Accept**: application/json, application/problem+json
 

@@ -1,30 +1,31 @@
 # ElasticEmail::SuppressionsApi
 
-All URIs are relative to *https://api.elasticemail.com/v4*
+All URIs are relative to *https://api.elasticemail.com/v5*
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
-| [**suppressions_bounces_get**](SuppressionsApi.md#suppressions_bounces_get) | **GET** /suppressions/bounces | Get Bounce List |
-| [**suppressions_bounces_import_post**](SuppressionsApi.md#suppressions_bounces_import_post) | **POST** /suppressions/bounces/import | Add Bounces Async |
-| [**suppressions_bounces_post**](SuppressionsApi.md#suppressions_bounces_post) | **POST** /suppressions/bounces | Add Bounces |
+| [**suppressions_bounces_get**](SuppressionsApi.md#suppressions_bounces_get) | **GET** /suppressions/bounces | List Bounced Suppressions |
+| [**suppressions_bounces_import_post**](SuppressionsApi.md#suppressions_bounces_import_post) | **POST** /suppressions/bounces/import | Import Bounced Suppressions |
+| [**suppressions_bounces_post**](SuppressionsApi.md#suppressions_bounces_post) | **POST** /suppressions/bounces | Add Bounced Suppressions |
 | [**suppressions_by_email_delete**](SuppressionsApi.md#suppressions_by_email_delete) | **DELETE** /suppressions/{email} | Delete Suppression |
 | [**suppressions_by_email_get**](SuppressionsApi.md#suppressions_by_email_get) | **GET** /suppressions/{email} | Get Suppression |
-| [**suppressions_complaints_get**](SuppressionsApi.md#suppressions_complaints_get) | **GET** /suppressions/complaints | Get Complaints List |
-| [**suppressions_complaints_import_post**](SuppressionsApi.md#suppressions_complaints_import_post) | **POST** /suppressions/complaints/import | Add Complaints Async |
-| [**suppressions_complaints_post**](SuppressionsApi.md#suppressions_complaints_post) | **POST** /suppressions/complaints | Add Complaints |
-| [**suppressions_get**](SuppressionsApi.md#suppressions_get) | **GET** /suppressions | Get Suppressions |
-| [**suppressions_unsubscribes_get**](SuppressionsApi.md#suppressions_unsubscribes_get) | **GET** /suppressions/unsubscribes | Get Unsubscribes List |
-| [**suppressions_unsubscribes_import_post**](SuppressionsApi.md#suppressions_unsubscribes_import_post) | **POST** /suppressions/unsubscribes/import | Add Unsubscribes Async |
-| [**suppressions_unsubscribes_post**](SuppressionsApi.md#suppressions_unsubscribes_post) | **POST** /suppressions/unsubscribes | Add Unsubscribes |
+| [**suppressions_complaints_get**](SuppressionsApi.md#suppressions_complaints_get) | **GET** /suppressions/complaints | List Complaint Suppressions |
+| [**suppressions_complaints_import_post**](SuppressionsApi.md#suppressions_complaints_import_post) | **POST** /suppressions/complaints/import | Import Complaint Suppressions |
+| [**suppressions_complaints_post**](SuppressionsApi.md#suppressions_complaints_post) | **POST** /suppressions/complaints | Add Complaint Suppressions |
+| [**suppressions_get**](SuppressionsApi.md#suppressions_get) | **GET** /suppressions | List Suppressions |
+| [**suppressions_post**](SuppressionsApi.md#suppressions_post) | **POST** /suppressions | Add Suppressions |
+| [**suppressions_unsubscribes_get**](SuppressionsApi.md#suppressions_unsubscribes_get) | **GET** /suppressions/unsubscribes | List Unsubscribed Suppressions |
+| [**suppressions_unsubscribes_import_post**](SuppressionsApi.md#suppressions_unsubscribes_import_post) | **POST** /suppressions/unsubscribes/import | Import Unsubscribed Suppressions |
+| [**suppressions_unsubscribes_post**](SuppressionsApi.md#suppressions_unsubscribes_post) | **POST** /suppressions/unsubscribes | Add Unsubscribed Suppressions |
 
 
 ## suppressions_bounces_get
 
-> <Array<Suppression>> suppressions_bounces_get(opts)
+> <SuppressionListApi5Envelope> suppressions_bounces_get(opts)
 
-Get Bounce List
+List Bounced Suppressions
 
-Retrieve your list of bounced emails. Required Access Level: ViewContacts, ViewSuppressions
+Returns recipients whose delivery permanently bounced. Required Access Level: ViewContacts, ViewSuppressions
 
 ### Examples
 
@@ -34,20 +35,21 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::SuppressionsApi.new
 opts = {
-  search: 'text', # String | Text fragment used for searching.
-  limit: 100, # Integer | Maximum number of returned items.
-  offset: 20 # Integer | How many items should be returned ahead.
+  search: 'search_example', # String | Optional text in the recipient address.
+  limit: 56, # Integer | How many suppressions to return.
+  offset: 56, # Integer | How many suppressions to skip.
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 }
 
 begin
-  # Get Bounce List
+  # List Bounced Suppressions
   result = api_instance.suppressions_bounces_get(opts)
   p result
 rescue ElasticEmail::ApiError => e
@@ -59,15 +61,15 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<Array<Suppression>>, Integer, Hash)> suppressions_bounces_get_with_http_info(opts)
+> <Array(<SuppressionListApi5Envelope>, Integer, Hash)> suppressions_bounces_get_with_http_info(opts)
 
 ```ruby
 begin
-  # Get Bounce List
+  # List Bounced Suppressions
   data, status_code, headers = api_instance.suppressions_bounces_get_with_http_info(opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <Array<Suppression>>
+  p data # => <SuppressionListApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_bounces_get_with_http_info: #{e}"
 end
@@ -77,13 +79,14 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **search** | **String** | Text fragment used for searching. | [optional] |
-| **limit** | **Integer** | Maximum number of returned items. | [optional] |
-| **offset** | **Integer** | How many items should be returned ahead. | [optional] |
+| **search** | **String** | Optional text in the recipient address. | [optional] |
+| **limit** | **Integer** | How many suppressions to return. | [optional][default to 50] |
+| **offset** | **Integer** | How many suppressions to skip. | [optional][default to 0] |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**Array&lt;Suppression&gt;**](Suppression.md)
+[**SuppressionListApi5Envelope**](SuppressionListApi5Envelope.md)
 
 ### Authorization
 
@@ -92,16 +95,16 @@ end
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 
 
 ## suppressions_bounces_import_post
 
-> suppressions_bounces_import_post(opts)
+> <SuppressionImportApi5Envelope> suppressions_bounces_import_post(body, opts)
 
-Add Bounces Async
+Import Bounced Suppressions
 
-Add Bounced. Required Access Level: ModifyContacts, ModifySuppressions
+Imports a file of recipients whose delivery permanently bounced. Send the file as the raw request body. Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. Required Access Level: ModifyContacts, ModifySuppressions
 
 ### Examples
 
@@ -111,19 +114,22 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::SuppressionsApi.new
+body = File.new('/path/to/some/file') # File | Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. File to import, sent as the whole body.
 opts = {
-  file: File.new('/path/to/some/file') # File | 
+  content_disposition: 'content_disposition_example', # String | The file's name, as attachment; filename=\"name.ext\" (or filename*= for a non-ASCII name).
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 }
 
 begin
-  # Add Bounces Async
-  api_instance.suppressions_bounces_import_post(opts)
+  # Import Bounced Suppressions
+  result = api_instance.suppressions_bounces_import_post(body, opts)
+  p result
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_bounces_import_post: #{e}"
 end
@@ -131,17 +137,17 @@ end
 
 #### Using the suppressions_bounces_import_post_with_http_info variant
 
-This returns an Array which contains the response data (`nil` in this case), status code and headers.
+This returns an Array which contains the response data, status code and headers.
 
-> <Array(nil, Integer, Hash)> suppressions_bounces_import_post_with_http_info(opts)
+> <Array(<SuppressionImportApi5Envelope>, Integer, Hash)> suppressions_bounces_import_post_with_http_info(body, opts)
 
 ```ruby
 begin
-  # Add Bounces Async
-  data, status_code, headers = api_instance.suppressions_bounces_import_post_with_http_info(opts)
+  # Import Bounced Suppressions
+  data, status_code, headers = api_instance.suppressions_bounces_import_post_with_http_info(body, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => nil
+  p data # => <SuppressionImportApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_bounces_import_post_with_http_info: #{e}"
 end
@@ -151,11 +157,13 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **file** | **File** |  | [optional] |
+| **body** | **File** | Send the file&#39;s raw bytes as the whole body, not JSON or multipart, with the file&#39;s own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation&#39;s other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. File to import, sent as the whole body. |  |
+| **content_disposition** | **String** | The file&#39;s name, as attachment; filename&#x3D;\&quot;name.ext\&quot; (or filename*&#x3D; for a non-ASCII name). | [optional] |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-nil (empty response body)
+[**SuppressionImportApi5Envelope**](SuppressionImportApi5Envelope.md)
 
 ### Authorization
 
@@ -163,17 +171,17 @@ nil (empty response body)
 
 ### HTTP request headers
 
-- **Content-Type**: multipart/form-data
-- **Accept**: Not defined
+- **Content-Type**: application/octet-stream
+- **Accept**: application/json, application/problem+json
 
 
 ## suppressions_bounces_post
 
-> <Array<Suppression>> suppressions_bounces_post(request_body)
+> <SuppressionsAddedApi5Envelope> suppressions_bounces_post(emails_to_suppress, opts)
 
-Add Bounces
+Add Bounced Suppressions
 
-Add Bounced. Required Access Level: ModifyContacts, ModifySuppressions
+Suppresses up to 1,000 recipients whose delivery permanently bounced. Required Access Level: ModifyContacts, ModifySuppressions
 
 ### Examples
 
@@ -183,17 +191,20 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::SuppressionsApi.new
-request_body = ['property_example'] # Array<String> | Emails to add as bounces. Limited to 1000 per request
+emails_to_suppress = ElasticEmail::EmailsToSuppress.new({emails: ['emails_example']}) # EmailsToSuppress | Addresses to suppress.
+opts = {
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
 
 begin
-  # Add Bounces
-  result = api_instance.suppressions_bounces_post(request_body)
+  # Add Bounced Suppressions
+  result = api_instance.suppressions_bounces_post(emails_to_suppress, opts)
   p result
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_bounces_post: #{e}"
@@ -204,15 +215,15 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<Array<Suppression>>, Integer, Hash)> suppressions_bounces_post_with_http_info(request_body)
+> <Array(<SuppressionsAddedApi5Envelope>, Integer, Hash)> suppressions_bounces_post_with_http_info(emails_to_suppress, opts)
 
 ```ruby
 begin
-  # Add Bounces
-  data, status_code, headers = api_instance.suppressions_bounces_post_with_http_info(request_body)
+  # Add Bounced Suppressions
+  data, status_code, headers = api_instance.suppressions_bounces_post_with_http_info(emails_to_suppress, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <Array<Suppression>>
+  p data # => <SuppressionsAddedApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_bounces_post_with_http_info: #{e}"
 end
@@ -222,11 +233,12 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **request_body** | [**Array&lt;String&gt;**](String.md) | Emails to add as bounces. Limited to 1000 per request |  |
+| **emails_to_suppress** | [**EmailsToSuppress**](EmailsToSuppress.md) | Addresses to suppress. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**Array&lt;Suppression&gt;**](Suppression.md)
+[**SuppressionsAddedApi5Envelope**](SuppressionsAddedApi5Envelope.md)
 
 ### Authorization
 
@@ -235,16 +247,16 @@ end
 ### HTTP request headers
 
 - **Content-Type**: application/json
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 
 
 ## suppressions_by_email_delete
 
-> suppressions_by_email_delete(email)
+> <SuppressionApi5Envelope> suppressions_by_email_delete(email, opts)
 
 Delete Suppression
 
-Delete Suppression. Required Access Level: ViewContacts, ViewSuppressions
+Removes one suppressed recipient after the caller confirms a person has approved removal for its particular reason. Required Access Level: ModifyContacts, ModifySuppressions
 
 ### Examples
 
@@ -254,17 +266,22 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::SuppressionsApi.new
-email = 'mail@example.com' # String | Proper email address.
+email = 'email_example' # String | Suppressed email address to remove.
+opts = {
+  human_approved: true, # Boolean | Set to true only after a person has approved removal after inspecting the suppression. This confirmation is not independently verifiable by the API.
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
 
 begin
   # Delete Suppression
-  api_instance.suppressions_by_email_delete(email)
+  result = api_instance.suppressions_by_email_delete(email, opts)
+  p result
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_by_email_delete: #{e}"
 end
@@ -272,17 +289,17 @@ end
 
 #### Using the suppressions_by_email_delete_with_http_info variant
 
-This returns an Array which contains the response data (`nil` in this case), status code and headers.
+This returns an Array which contains the response data, status code and headers.
 
-> <Array(nil, Integer, Hash)> suppressions_by_email_delete_with_http_info(email)
+> <Array(<SuppressionApi5Envelope>, Integer, Hash)> suppressions_by_email_delete_with_http_info(email, opts)
 
 ```ruby
 begin
   # Delete Suppression
-  data, status_code, headers = api_instance.suppressions_by_email_delete_with_http_info(email)
+  data, status_code, headers = api_instance.suppressions_by_email_delete_with_http_info(email, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => nil
+  p data # => <SuppressionApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_by_email_delete_with_http_info: #{e}"
 end
@@ -292,11 +309,13 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **email** | **String** | Proper email address. |  |
+| **email** | **String** | Suppressed email address to remove. |  |
+| **human_approved** | **Boolean** | Set to true only after a person has approved removal after inspecting the suppression. This confirmation is not independently verifiable by the API. | [optional][default to false] |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-nil (empty response body)
+[**SuppressionApi5Envelope**](SuppressionApi5Envelope.md)
 
 ### Authorization
 
@@ -305,16 +324,16 @@ nil (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: application/json, application/problem+json
 
 
 ## suppressions_by_email_get
 
-> <Suppression> suppressions_by_email_get(email)
+> <SuppressionApi5Envelope> suppressions_by_email_get(email, opts)
 
 Get Suppression
 
-Retrieve your suppression. Required Access Level: ViewContacts, ViewSuppressions
+Returns why one recipient is suppressed and whether a person may decide to remove it. Required Access Level: ViewContacts, ViewSuppressions
 
 ### Examples
 
@@ -324,17 +343,20 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::SuppressionsApi.new
-email = 'mail@example.com' # String | Proper email address.
+email = 'email_example' # String | Suppressed email address.
+opts = {
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
 
 begin
   # Get Suppression
-  result = api_instance.suppressions_by_email_get(email)
+  result = api_instance.suppressions_by_email_get(email, opts)
   p result
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_by_email_get: #{e}"
@@ -345,15 +367,15 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<Suppression>, Integer, Hash)> suppressions_by_email_get_with_http_info(email)
+> <Array(<SuppressionApi5Envelope>, Integer, Hash)> suppressions_by_email_get_with_http_info(email, opts)
 
 ```ruby
 begin
   # Get Suppression
-  data, status_code, headers = api_instance.suppressions_by_email_get_with_http_info(email)
+  data, status_code, headers = api_instance.suppressions_by_email_get_with_http_info(email, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <Suppression>
+  p data # => <SuppressionApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_by_email_get_with_http_info: #{e}"
 end
@@ -363,11 +385,12 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **email** | **String** | Proper email address. |  |
+| **email** | **String** | Suppressed email address. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**Suppression**](Suppression.md)
+[**SuppressionApi5Envelope**](SuppressionApi5Envelope.md)
 
 ### Authorization
 
@@ -376,16 +399,16 @@ end
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 
 
 ## suppressions_complaints_get
 
-> <Array<Suppression>> suppressions_complaints_get(opts)
+> <SuppressionListApi5Envelope> suppressions_complaints_get(opts)
 
-Get Complaints List
+List Complaint Suppressions
 
-Retrieve your list of complaints. Required Access Level: ViewContacts, ViewSuppressions
+Returns recipients who reported email as spam or abuse. Required Access Level: ViewContacts, ViewSuppressions
 
 ### Examples
 
@@ -395,20 +418,21 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::SuppressionsApi.new
 opts = {
-  search: 'text', # String | Text fragment used for searching.
-  limit: 100, # Integer | Maximum number of returned items.
-  offset: 20 # Integer | How many items should be returned ahead.
+  search: 'search_example', # String | Optional text in the recipient address.
+  limit: 56, # Integer | How many suppressions to return.
+  offset: 56, # Integer | How many suppressions to skip.
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 }
 
 begin
-  # Get Complaints List
+  # List Complaint Suppressions
   result = api_instance.suppressions_complaints_get(opts)
   p result
 rescue ElasticEmail::ApiError => e
@@ -420,15 +444,15 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<Array<Suppression>>, Integer, Hash)> suppressions_complaints_get_with_http_info(opts)
+> <Array(<SuppressionListApi5Envelope>, Integer, Hash)> suppressions_complaints_get_with_http_info(opts)
 
 ```ruby
 begin
-  # Get Complaints List
+  # List Complaint Suppressions
   data, status_code, headers = api_instance.suppressions_complaints_get_with_http_info(opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <Array<Suppression>>
+  p data # => <SuppressionListApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_complaints_get_with_http_info: #{e}"
 end
@@ -438,13 +462,14 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **search** | **String** | Text fragment used for searching. | [optional] |
-| **limit** | **Integer** | Maximum number of returned items. | [optional] |
-| **offset** | **Integer** | How many items should be returned ahead. | [optional] |
+| **search** | **String** | Optional text in the recipient address. | [optional] |
+| **limit** | **Integer** | How many suppressions to return. | [optional][default to 50] |
+| **offset** | **Integer** | How many suppressions to skip. | [optional][default to 0] |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**Array&lt;Suppression&gt;**](Suppression.md)
+[**SuppressionListApi5Envelope**](SuppressionListApi5Envelope.md)
 
 ### Authorization
 
@@ -453,16 +478,16 @@ end
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 
 
 ## suppressions_complaints_import_post
 
-> suppressions_complaints_import_post(opts)
+> <SuppressionImportApi5Envelope> suppressions_complaints_import_post(body, opts)
 
-Add Complaints Async
+Import Complaint Suppressions
 
-Add Complaints. Required Access Level: ModifyContacts, ModifySuppressions
+Imports a file of recipients who reported email as spam or abuse. Send the file as the raw request body. Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. Required Access Level: ModifyContacts, ModifySuppressions
 
 ### Examples
 
@@ -472,19 +497,22 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::SuppressionsApi.new
+body = File.new('/path/to/some/file') # File | Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. File to import, sent as the whole body.
 opts = {
-  file: File.new('/path/to/some/file') # File | 
+  content_disposition: 'content_disposition_example', # String | The file's name, as attachment; filename=\"name.ext\" (or filename*= for a non-ASCII name).
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 }
 
 begin
-  # Add Complaints Async
-  api_instance.suppressions_complaints_import_post(opts)
+  # Import Complaint Suppressions
+  result = api_instance.suppressions_complaints_import_post(body, opts)
+  p result
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_complaints_import_post: #{e}"
 end
@@ -492,17 +520,17 @@ end
 
 #### Using the suppressions_complaints_import_post_with_http_info variant
 
-This returns an Array which contains the response data (`nil` in this case), status code and headers.
+This returns an Array which contains the response data, status code and headers.
 
-> <Array(nil, Integer, Hash)> suppressions_complaints_import_post_with_http_info(opts)
+> <Array(<SuppressionImportApi5Envelope>, Integer, Hash)> suppressions_complaints_import_post_with_http_info(body, opts)
 
 ```ruby
 begin
-  # Add Complaints Async
-  data, status_code, headers = api_instance.suppressions_complaints_import_post_with_http_info(opts)
+  # Import Complaint Suppressions
+  data, status_code, headers = api_instance.suppressions_complaints_import_post_with_http_info(body, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => nil
+  p data # => <SuppressionImportApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_complaints_import_post_with_http_info: #{e}"
 end
@@ -512,11 +540,13 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **file** | **File** |  | [optional] |
+| **body** | **File** | Send the file&#39;s raw bytes as the whole body, not JSON or multipart, with the file&#39;s own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation&#39;s other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. File to import, sent as the whole body. |  |
+| **content_disposition** | **String** | The file&#39;s name, as attachment; filename&#x3D;\&quot;name.ext\&quot; (or filename*&#x3D; for a non-ASCII name). | [optional] |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-nil (empty response body)
+[**SuppressionImportApi5Envelope**](SuppressionImportApi5Envelope.md)
 
 ### Authorization
 
@@ -524,17 +554,17 @@ nil (empty response body)
 
 ### HTTP request headers
 
-- **Content-Type**: multipart/form-data
-- **Accept**: Not defined
+- **Content-Type**: application/octet-stream
+- **Accept**: application/json, application/problem+json
 
 
 ## suppressions_complaints_post
 
-> <Array<Suppression>> suppressions_complaints_post(request_body)
+> <SuppressionsAddedApi5Envelope> suppressions_complaints_post(emails_to_suppress, opts)
 
-Add Complaints
+Add Complaint Suppressions
 
-Add Complaints. Required Access Level: ModifyContacts, ModifySuppressions
+Suppresses up to 1,000 recipients who reported email as spam or abuse. Required Access Level: ModifyContacts, ModifySuppressions
 
 ### Examples
 
@@ -544,17 +574,20 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::SuppressionsApi.new
-request_body = ['property_example'] # Array<String> | Emails to add as complaints. Limited to 1000 per request
+emails_to_suppress = ElasticEmail::EmailsToSuppress.new({emails: ['emails_example']}) # EmailsToSuppress | Addresses to suppress.
+opts = {
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
 
 begin
-  # Add Complaints
-  result = api_instance.suppressions_complaints_post(request_body)
+  # Add Complaint Suppressions
+  result = api_instance.suppressions_complaints_post(emails_to_suppress, opts)
   p result
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_complaints_post: #{e}"
@@ -565,15 +598,15 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<Array<Suppression>>, Integer, Hash)> suppressions_complaints_post_with_http_info(request_body)
+> <Array(<SuppressionsAddedApi5Envelope>, Integer, Hash)> suppressions_complaints_post_with_http_info(emails_to_suppress, opts)
 
 ```ruby
 begin
-  # Add Complaints
-  data, status_code, headers = api_instance.suppressions_complaints_post_with_http_info(request_body)
+  # Add Complaint Suppressions
+  data, status_code, headers = api_instance.suppressions_complaints_post_with_http_info(emails_to_suppress, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <Array<Suppression>>
+  p data # => <SuppressionsAddedApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_complaints_post_with_http_info: #{e}"
 end
@@ -583,11 +616,12 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **request_body** | [**Array&lt;String&gt;**](String.md) | Emails to add as complaints. Limited to 1000 per request |  |
+| **emails_to_suppress** | [**EmailsToSuppress**](EmailsToSuppress.md) | Addresses to suppress. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**Array&lt;Suppression&gt;**](Suppression.md)
+[**SuppressionsAddedApi5Envelope**](SuppressionsAddedApi5Envelope.md)
 
 ### Authorization
 
@@ -596,16 +630,16 @@ end
 ### HTTP request headers
 
 - **Content-Type**: application/json
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 
 
 ## suppressions_get
 
-> <Array<Suppression>> suppressions_get(opts)
+> <SuppressionListApi5Envelope> suppressions_get(opts)
 
-Get Suppressions
+List Suppressions
 
-Retrieve your suppressions. Required Access Level: ViewContacts, ViewSuppressions
+Returns suppressed recipients on the account, regardless of their suppression reason. Required Access Level: ViewContacts, ViewSuppressions
 
 ### Examples
 
@@ -615,19 +649,20 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::SuppressionsApi.new
 opts = {
-  limit: 100, # Integer | Maximum number of returned items.
-  offset: 20 # Integer | How many items should be returned ahead.
+  limit: 56, # Integer | How many suppressions to return.
+  offset: 56, # Integer | How many suppressions to skip.
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 }
 
 begin
-  # Get Suppressions
+  # List Suppressions
   result = api_instance.suppressions_get(opts)
   p result
 rescue ElasticEmail::ApiError => e
@@ -639,15 +674,15 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<Array<Suppression>>, Integer, Hash)> suppressions_get_with_http_info(opts)
+> <Array(<SuppressionListApi5Envelope>, Integer, Hash)> suppressions_get_with_http_info(opts)
 
 ```ruby
 begin
-  # Get Suppressions
+  # List Suppressions
   data, status_code, headers = api_instance.suppressions_get_with_http_info(opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <Array<Suppression>>
+  p data # => <SuppressionListApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_get_with_http_info: #{e}"
 end
@@ -657,12 +692,13 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **limit** | **Integer** | Maximum number of returned items. | [optional] |
-| **offset** | **Integer** | How many items should be returned ahead. | [optional] |
+| **limit** | **Integer** | How many suppressions to return. | [optional][default to 50] |
+| **offset** | **Integer** | How many suppressions to skip. | [optional][default to 0] |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**Array&lt;Suppression&gt;**](Suppression.md)
+[**SuppressionListApi5Envelope**](SuppressionListApi5Envelope.md)
 
 ### Authorization
 
@@ -671,16 +707,16 @@ end
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 
 
-## suppressions_unsubscribes_get
+## suppressions_post
 
-> <Array<Suppression>> suppressions_unsubscribes_get(opts)
+> <SuppressionsAddedApi5Envelope> suppressions_post(suppressions_to_add, opts)
 
-Get Unsubscribes List
+Add Suppressions
 
-Retrieve your list of unsubscribes. Required Access Level: ViewContacts, ViewSuppressions
+Suppresses up to 1,000 recipients for one specified reason. Required Access Level: ModifyContacts, ModifySuppressions
 
 ### Examples
 
@@ -690,20 +726,96 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
+end
+
+api_instance = ElasticEmail::SuppressionsApi.new
+suppressions_to_add = ElasticEmail::SuppressionsToAdd.new({emails: ['emails_example'], type: ElasticEmail::SuppressionType::BOUNCED}) # SuppressionsToAdd | Addresses and the reason to suppress them.
+opts = {
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
+
+begin
+  # Add Suppressions
+  result = api_instance.suppressions_post(suppressions_to_add, opts)
+  p result
+rescue ElasticEmail::ApiError => e
+  puts "Error when calling SuppressionsApi->suppressions_post: #{e}"
+end
+```
+
+#### Using the suppressions_post_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<SuppressionsAddedApi5Envelope>, Integer, Hash)> suppressions_post_with_http_info(suppressions_to_add, opts)
+
+```ruby
+begin
+  # Add Suppressions
+  data, status_code, headers = api_instance.suppressions_post_with_http_info(suppressions_to_add, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <SuppressionsAddedApi5Envelope>
+rescue ElasticEmail::ApiError => e
+  puts "Error when calling SuppressionsApi->suppressions_post_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **suppressions_to_add** | [**SuppressionsToAdd**](SuppressionsToAdd.md) | Addresses and the reason to suppress them. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
+
+### Return type
+
+[**SuppressionsAddedApi5Envelope**](SuppressionsAddedApi5Envelope.md)
+
+### Authorization
+
+[apikey](../README.md#apikey)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json, application/problem+json
+
+
+## suppressions_unsubscribes_get
+
+> <SuppressionListApi5Envelope> suppressions_unsubscribes_get(opts)
+
+List Unsubscribed Suppressions
+
+Returns recipients who opted out of email. Required Access Level: ViewContacts, ViewSuppressions
+
+### Examples
+
+```ruby
+require 'time'
+require 'ElasticEmail'
+# setup authorization
+ElasticEmail.configure do |config|
+  # Configure API key authorization: apikey
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
+  # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::SuppressionsApi.new
 opts = {
-  search: 'text', # String | Text fragment used for searching.
-  limit: 100, # Integer | Maximum number of returned items.
-  offset: 20 # Integer | How many items should be returned ahead.
+  search: 'search_example', # String | Optional text in the recipient address.
+  limit: 56, # Integer | How many suppressions to return.
+  offset: 56, # Integer | How many suppressions to skip.
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 }
 
 begin
-  # Get Unsubscribes List
+  # List Unsubscribed Suppressions
   result = api_instance.suppressions_unsubscribes_get(opts)
   p result
 rescue ElasticEmail::ApiError => e
@@ -715,15 +827,15 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<Array<Suppression>>, Integer, Hash)> suppressions_unsubscribes_get_with_http_info(opts)
+> <Array(<SuppressionListApi5Envelope>, Integer, Hash)> suppressions_unsubscribes_get_with_http_info(opts)
 
 ```ruby
 begin
-  # Get Unsubscribes List
+  # List Unsubscribed Suppressions
   data, status_code, headers = api_instance.suppressions_unsubscribes_get_with_http_info(opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <Array<Suppression>>
+  p data # => <SuppressionListApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_unsubscribes_get_with_http_info: #{e}"
 end
@@ -733,13 +845,14 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **search** | **String** | Text fragment used for searching. | [optional] |
-| **limit** | **Integer** | Maximum number of returned items. | [optional] |
-| **offset** | **Integer** | How many items should be returned ahead. | [optional] |
+| **search** | **String** | Optional text in the recipient address. | [optional] |
+| **limit** | **Integer** | How many suppressions to return. | [optional][default to 50] |
+| **offset** | **Integer** | How many suppressions to skip. | [optional][default to 0] |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**Array&lt;Suppression&gt;**](Suppression.md)
+[**SuppressionListApi5Envelope**](SuppressionListApi5Envelope.md)
 
 ### Authorization
 
@@ -748,16 +861,16 @@ end
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 
 
 ## suppressions_unsubscribes_import_post
 
-> suppressions_unsubscribes_import_post(opts)
+> <SuppressionImportApi5Envelope> suppressions_unsubscribes_import_post(body, opts)
 
-Add Unsubscribes Async
+Import Unsubscribed Suppressions
 
-Add Unsubscribes. Required Access Level: ModifyContacts, ModifySuppressions
+Imports a file of recipients who opted out of email. Send the file as the raw request body. Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. Required Access Level: ModifyContacts, ModifySuppressions
 
 ### Examples
 
@@ -767,19 +880,22 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::SuppressionsApi.new
+body = File.new('/path/to/some/file') # File | Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. File to import, sent as the whole body.
 opts = {
-  file: File.new('/path/to/some/file') # File | 
+  content_disposition: 'content_disposition_example', # String | The file's name, as attachment; filename=\"name.ext\" (or filename*= for a non-ASCII name).
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
 }
 
 begin
-  # Add Unsubscribes Async
-  api_instance.suppressions_unsubscribes_import_post(opts)
+  # Import Unsubscribed Suppressions
+  result = api_instance.suppressions_unsubscribes_import_post(body, opts)
+  p result
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_unsubscribes_import_post: #{e}"
 end
@@ -787,17 +903,17 @@ end
 
 #### Using the suppressions_unsubscribes_import_post_with_http_info variant
 
-This returns an Array which contains the response data (`nil` in this case), status code and headers.
+This returns an Array which contains the response data, status code and headers.
 
-> <Array(nil, Integer, Hash)> suppressions_unsubscribes_import_post_with_http_info(opts)
+> <Array(<SuppressionImportApi5Envelope>, Integer, Hash)> suppressions_unsubscribes_import_post_with_http_info(body, opts)
 
 ```ruby
 begin
-  # Add Unsubscribes Async
-  data, status_code, headers = api_instance.suppressions_unsubscribes_import_post_with_http_info(opts)
+  # Import Unsubscribed Suppressions
+  data, status_code, headers = api_instance.suppressions_unsubscribes_import_post_with_http_info(body, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => nil
+  p data # => <SuppressionImportApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_unsubscribes_import_post_with_http_info: #{e}"
 end
@@ -807,11 +923,13 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **file** | **File** |  | [optional] |
+| **body** | **File** | Send the file&#39;s raw bytes as the whole body, not JSON or multipart, with the file&#39;s own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation&#39;s other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. File to import, sent as the whole body. |  |
+| **content_disposition** | **String** | The file&#39;s name, as attachment; filename&#x3D;\&quot;name.ext\&quot; (or filename*&#x3D; for a non-ASCII name). | [optional] |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-nil (empty response body)
+[**SuppressionImportApi5Envelope**](SuppressionImportApi5Envelope.md)
 
 ### Authorization
 
@@ -819,17 +937,17 @@ nil (empty response body)
 
 ### HTTP request headers
 
-- **Content-Type**: multipart/form-data
-- **Accept**: Not defined
+- **Content-Type**: application/octet-stream
+- **Accept**: application/json, application/problem+json
 
 
 ## suppressions_unsubscribes_post
 
-> <Array<Suppression>> suppressions_unsubscribes_post(request_body)
+> <SuppressionsAddedApi5Envelope> suppressions_unsubscribes_post(emails_to_suppress, opts)
 
-Add Unsubscribes
+Add Unsubscribed Suppressions
 
-Add Unsubscribes. Required Access Level: ModifyContacts, ModifySuppressions
+Suppresses up to 1,000 recipients who opted out of email. Required Access Level: ModifyContacts, ModifySuppressions
 
 ### Examples
 
@@ -839,17 +957,20 @@ require 'ElasticEmail'
 # setup authorization
 ElasticEmail.configure do |config|
   # Configure API key authorization: apikey
-  config.api_key['X-ElasticEmail-ApiKey'] = 'YOUR API KEY'
+  config.api_key['X-Auth-Token'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
-  # config.api_key_prefix['X-ElasticEmail-ApiKey'] = 'Bearer'
+  # config.api_key_prefix['X-Auth-Token'] = 'Bearer'
 end
 
 api_instance = ElasticEmail::SuppressionsApi.new
-request_body = ['property_example'] # Array<String> | Emails to add as unsubscribes. Limited to 1000 per request
+emails_to_suppress = ElasticEmail::EmailsToSuppress.new({emails: ['emails_example']}) # EmailsToSuppress | Addresses to suppress.
+opts = {
+  x_elastic_email_impersonate_as: 'x_elastic_email_impersonate_as_example' # String | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account.
+}
 
 begin
-  # Add Unsubscribes
-  result = api_instance.suppressions_unsubscribes_post(request_body)
+  # Add Unsubscribed Suppressions
+  result = api_instance.suppressions_unsubscribes_post(emails_to_suppress, opts)
   p result
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_unsubscribes_post: #{e}"
@@ -860,15 +981,15 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<Array<Suppression>>, Integer, Hash)> suppressions_unsubscribes_post_with_http_info(request_body)
+> <Array(<SuppressionsAddedApi5Envelope>, Integer, Hash)> suppressions_unsubscribes_post_with_http_info(emails_to_suppress, opts)
 
 ```ruby
 begin
-  # Add Unsubscribes
-  data, status_code, headers = api_instance.suppressions_unsubscribes_post_with_http_info(request_body)
+  # Add Unsubscribed Suppressions
+  data, status_code, headers = api_instance.suppressions_unsubscribes_post_with_http_info(emails_to_suppress, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <Array<Suppression>>
+  p data # => <SuppressionsAddedApi5Envelope>
 rescue ElasticEmail::ApiError => e
   puts "Error when calling SuppressionsApi->suppressions_unsubscribes_post_with_http_info: #{e}"
 end
@@ -878,11 +999,12 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **request_body** | [**Array&lt;String&gt;**](String.md) | Emails to add as unsubscribes. Limited to 1000 per request |  |
+| **emails_to_suppress** | [**EmailsToSuppress**](EmailsToSuppress.md) | Addresses to suppress. |  |
+| **x_elastic_email_impersonate_as** | **String** | Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] |
 
 ### Return type
 
-[**Array&lt;Suppression&gt;**](Suppression.md)
+[**SuppressionsAddedApi5Envelope**](SuppressionsAddedApi5Envelope.md)
 
 ### Authorization
 
@@ -891,5 +1013,5 @@ end
 ### HTTP request headers
 
 - **Content-Type**: application/json
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 

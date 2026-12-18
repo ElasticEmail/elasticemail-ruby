@@ -4,14 +4,14 @@
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **delivery_optimization** | [**DeliveryOptimizationType**](DeliveryOptimizationType.md) |  | [optional][default to &#39;None&#39;] |
-| **track_opens** | **Boolean** | Should the opens be tracked? If no value has been provided, Account&#39;s default setting will be used. | [optional] |
-| **track_clicks** | **Boolean** | Should the clicks be tracked? If no value has been provided, Account&#39;s default setting will be used. | [optional] |
-| **schedule_for** | **Time** | Date when this Campaign is scheduled to be sent on | [optional] |
-| **trigger_frequency** | **Float** | How often (in minutes) to send the campaign | [optional] |
-| **trigger_count** | **Integer** | How many times send the campaign | [optional] |
-| **split_options** | [**SplitOptions**](SplitOptions.md) |  | [optional] |
-| **send_at_local_time** | **Boolean** | Send email at local time of contact. | [optional] |
+| **delivery_optimization** | [**CampaignDeliveryOptimization**](CampaignDeliveryOptimization.md) |  | [optional] |
+| **track_opens** | **Boolean** | Whether open tracking is enabled. Null uses the account default. | [optional] |
+| **track_clicks** | **Boolean** | Whether click tracking is enabled. Null uses the account default. | [optional] |
+| **schedule_for** | **Time** | UTC date and time to send this campaign, when scheduled. | [optional] |
+| **trigger_frequency** | **Float** | Minutes between recurring sends. Defaults to 0 when omitted. | [optional] |
+| **trigger_count** | **Integer** | Number of recurring sends. Defaults to 1 when omitted. | [optional] |
+| **split_options** | [**CampaignSplitOptions**](CampaignSplitOptions.md) |  | [optional] |
+| **send_at_local_time** | **Boolean** | Whether each recipient receives the email at its local time. | [optional] |
 
 ## Example
 
@@ -20,8 +20,8 @@ require 'ElasticEmail'
 
 instance = ElasticEmail::CampaignOptions.new(
   delivery_optimization: null,
-  track_opens: true,
-  track_clicks: true,
+  track_opens: null,
+  track_clicks: null,
   schedule_for: null,
   trigger_frequency: null,
   trigger_count: null,

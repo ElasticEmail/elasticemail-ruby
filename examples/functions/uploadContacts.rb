@@ -11,15 +11,19 @@ api_key = ENV['ELASTICEMAIL_API_KEY']
 abort 'Set the ELASTICEMAIL_API_KEY environment variable to your Elastic Email API key.' if api_key.to_s.empty?
 
 ElasticEmail.configure do |config|
-  config.api_key['X-ElasticEmail-ApiKey'] = api_key
+  config.api_key['X-Auth-Token'] = api_key
 end
 
 contacts = ElasticEmail::ContactsApi.new
 
 begin
-  File.open(File.join(__dir__, 'files', 'contacts.csv')) do |file|
-    contacts.contacts_import_post(list_name: 'example list', encoding_name: 'utf-8', file: file)
-  end
+  csv = File.binread(File.join(__dir__, 'files', 'contacts.csv'))
+  contacts.contacts_import_post(
+    csv,
+    content_disposition: 'attachment; filename=contacts.csv',
+    list_name: 'example list',
+    encoding_name: 'utf-8'
+  )
   puts 'Contacts uploaded.'
 rescue ElasticEmail::ApiError => e
   abort "Elastic Email API error #{e.code}: #{e.response_body}"
